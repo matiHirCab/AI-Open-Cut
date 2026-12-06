@@ -13,6 +13,7 @@ import { expect, it } from "vitest";
 import { z } from "zod";
 import audioBusDucking from "../../../contracts/audio-bus-ducking-v1.json";
 import busCatalog from "../../../contracts/audio-buses-v1.json";
+import creatorTools from "../../../contracts/creator-mcp-tools-v1.json";
 import catalog from "../../../contracts/desktop-compositing-controls-v1.json";
 import durableProduction from "../../../contracts/durable-production-requests-v1.json";
 import masterNormalization from "../../../contracts/master-normalization-v1.json";
@@ -98,6 +99,7 @@ it("fresh MCP compositing standalone and alias batches preserve full failures or
     expect(status.protocolVersion).toBe(catalog.headlessProtocolVersion);
     const tools = await client.listTools();
     const addedTools = [
+      ...creatorTools.tools,
       ...durableProduction.toolNames,
       "narration_profile_apply",
       "narration_profile_create",
