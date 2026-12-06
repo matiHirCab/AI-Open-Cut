@@ -3,9 +3,7 @@
 ## Purpose
 
 Define the typed automation boundary over editor-core, including MCP exposure, transports, diagnostics, jobs, and stable errors.
-
 ## Requirements
-
 ### Requirement: Typed headless boundary
 The bridge MUST invoke the typed headless boundary, delegating domain and persistence behavior to editor-core and exposing the supported public protocol version through status negotiation. Non-render requests MUST retain process-per-request execution. Frame preview, audiovisual range preview, materialized draft preview, export and audio analysis SHALL use one reusable render-work worker per bridge client when it is available; overlapping render-work requests MUST use independent one-shot processes without waiting for that worker. Audio analysis SHALL be classified as render-work under this boundary and SHALL use the same request-scoped cancellation, cleanup and protocol; other non-render requests remain process-per-request. Existing single-request CLI input, structured progress/result/error events, health behavior and exit semantics MUST remain compatible.
 
@@ -32,7 +30,6 @@ The bridge MUST invoke the typed headless boundary, delegating domain and persis
 #### Scenario: W2 Preserve legacy clients
 - **WHEN** a client uses the existing one-shot CLI or sends a non-render bridge operation
 - **THEN** existing request/event contracts and process-per-request behavior remain unchanged
-
 
 #### Scenario: Reuse isolated audio analysis work
 - **WHEN** sequential audio analysis and rendering use the reusable worker or overlap requires a one-shot process
@@ -452,3 +449,23 @@ The bridge MUST advertise canonical additive prompt `create_motion_graphics` wit
 #### Scenario: Preserve predecessor discovery
 - **WHEN** the additive prompt is removed using the explicitly tested successor projection
 - **THEN** every original canonical MCP identifier and predecessor digest remains unchanged
+
+### Requirement: Compact lossless published tool schemas
+The bridge SHALL publish each tool's input and output JSON Schema with every repeated schema subtree of meaningful size stored once under that schema's root `$defs` and referenced by a local `$ref`. Expanding the references MUST reproduce exactly the schema derived from the registered Zod definition, so tool names, annotations, structural schemas, the canonical MCP catalog and protocol version remain unchanged. Data keywords such as `const`, `default` and `enum` MUST NOT be rewritten, and schemas that already use references MUST be published unchanged. Tool input and output validation MUST continue to use the registered schemas. The complete `tools/list` result MUST stay within 1,500,000 bytes and each tool's published input plus output schema within 160,000 bytes.
+
+#### Scenario: List tools within the size budget
+- **WHEN** an MCP client lists the bridge's tools
+- **THEN** the complete result is at most 1,500,000 bytes and no tool's published schemas exceed 160,000 bytes
+
+#### Scenario: Expand published schemas losslessly
+- **WHEN** every local `$ref` in a published tool schema is replaced by its `$defs` entry
+- **THEN** the result equals the schema published for the same registered definition without compaction, for every registered tool
+
+#### Scenario: Validate calls with the registered schemas
+- **WHEN** a client calls a tool whose published schema uses `$ref`
+- **THEN** valid input is accepted, its structured output is returned, and input that violates a referenced subschema is rejected
+
+#### Scenario: Leave data and existing references untouched
+- **WHEN** a schema contains repeated `const` or `default` values, or already contains `$ref` or `$defs`
+- **THEN** those values are not replaced and an already-referencing schema is published unchanged
+
