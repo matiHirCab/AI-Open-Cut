@@ -20,9 +20,17 @@
 ## 4. Verification
 
 - [x] 4.1 Native audio/timing parity: actual headless + FFprobe confirm item/asset durations and placements match the plan for shorter/equal/longer, keep and ripple.
-- [ ] 4.2 Full required suites: cargo fmt, workspace strict clippy, cargo test --workspace; bridge typecheck, lint, test:unit, contracts:check, test:integration, test:smoke; bun test scripts; pinned OpenSpec strict validation. Record limitations (no real Kokoro/whisper on Linux).
+- [x] 4.2 Full required suites: cargo fmt, workspace strict clippy, cargo test --workspace; bridge typecheck, lint, test:unit, contracts:check, test:integration, test:smoke; bun test scripts; pinned OpenSpec strict validation. Record limitations (no real Kokoro/whisper on Linux).
 
 ## 5. Closure (ordered, not checkboxes)
 
 5.1 Prearchive protected gate, `$openspec-verify-change`, independent conformance review.
 5.2 Sync and archive this change, rerun protected gate and strict validation, push, update the PR. No merge or deployment.
+
+## Verification record (2026-12-06, Linux cloud container)
+
+- cargo fmt --check, cargo clippy --workspace --all-targets -D warnings, cargo test --workspace (1,709 tests, desktop included): pass.
+- Bridge typecheck, lint, test:integration (46), test:smoke (42), bun test scripts (627), Python worker tests: pass.
+- Bridge test:unit and contracts:check: pass except 34 tests in audio-analysis-lifetime, master-normalization-lifetime and render-worker, which fail identically on clean main in this container (process-tree/fault-injection environment).
+- Native repair parity (tests/narration-repair-native.test.ts): actual headless, real PCM WAVs and FFprobe for keep (shorter) and ripple (longer), undo, reopen and range preview.
+- Not run: real Kokoro/faster-whisper (Windows-only setup); GitHub Actions (no minutes available).

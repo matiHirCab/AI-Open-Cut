@@ -3,9 +3,7 @@
 ## Purpose
 
 Define the typed automation boundary over editor-core, including MCP exposure, transports, diagnostics, jobs, and stable errors.
-
 ## Requirements
-
 ### Requirement: Typed headless boundary
 The bridge MUST invoke the typed headless boundary, delegating domain and persistence behavior to editor-core and exposing the supported public protocol version through status negotiation. Non-render requests MUST retain process-per-request execution. Frame preview, audiovisual range preview, materialized draft preview, export and audio analysis SHALL use one reusable render-work worker per bridge client when it is available; overlapping render-work requests MUST use independent one-shot processes without waiting for that worker. Audio analysis SHALL be classified as render-work under this boundary and SHALL use the same request-scoped cancellation, cleanup and protocol; other non-render requests remain process-per-request. Existing single-request CLI input, structured progress/result/error events, health behavior and exit semantics MUST remain compatible.
 
@@ -32,7 +30,6 @@ The bridge MUST invoke the typed headless boundary, delegating domain and persis
 #### Scenario: W2 Preserve legacy clients
 - **WHEN** a client uses the existing one-shot CLI or sends a non-render bridge operation
 - **THEN** existing request/event contracts and process-per-request behavior remain unchanged
-
 
 #### Scenario: Reuse isolated audio analysis work
 - **WHEN** sequential audio analysis and rendering use the reusable worker or overlap requires a one-shot process
@@ -452,3 +449,15 @@ The bridge MUST advertise canonical additive prompt `create_motion_graphics` wit
 #### Scenario: Preserve predecessor discovery
 - **WHEN** the additive prompt is removed using the explicitly tested successor projection
 - **THEN** every original canonical MCP identifier and predecessor digest remains unchanged
+
+### Requirement: Agent-reachable narration sentence repair
+The bridge SHALL expose sentence repair through the MCP tools `narration_repair_prepare`, `narration_repair_result`, `narration_repair_accept`, `narration_repair_discard` and the read-only `narration_repair_reconcile`, and through uniquely named additive headless operations, with structural schemas that agree with the canonical `narration-repair-v1` fixture, the headless protocol catalog and the MCP surface catalog. `narration_repair_prepare` SHALL run as a cancellable process-local job, without changing the shared job schema; `narration_repair_result` SHALL return for that job the repair ID, impact plan and acceptability, and when preview is requested the job SHALL deliver the review through the existing job artifact resource. Accept and discard SHALL be write tools; accept takes the repair ID and expected revision, discard takes the repair ID. Repair sessions are process-local and expire with the existing preview retention; they are not durable across bridge restarts. Existing tools, resources and catalog entries MUST keep their meaning.
+
+#### Scenario: Repair a sentence end to end through MCP
+- **WHEN** an MCP client prepares a repair with preview, polls the job, inspects the plan and artifact, and accepts at the returned revision
+- **THEN** the project advances by one revision with the repaired block, and a following discard of the same repair ID fails without change
+
+#### Scenario: Reject malformed or unknown repair calls
+- **WHEN** a client sends input violating the published schema, an unknown or expired repair ID, or a non-acceptable plan to accept
+- **THEN** the bridge returns a typed error before any provider call or project mutation
+
