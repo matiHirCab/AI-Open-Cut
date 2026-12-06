@@ -11,6 +11,6 @@
 ## 3. Verification
 
 - [x] 3.1 From `apps/agent-bridge`: `bun run typecheck`, `bun run lint`, `bun run test:unit`. Typecheck and lint pass. Unit: 1,112 passed, 34 failed in three process-lifetime files (`render-worker`, `audio-analysis-lifetime`, `master-normalization-lifetime`) that fail identically on unchanged main in this container, because orphaned child processes are not reaped; none touches MCP schemas.
-- [ ] 3.2 From `apps/agent-bridge`: `bun run contracts:check`, `bun run test:integration`, `bun run test:smoke`.
+- [ ] 3.2 From `apps/agent-bridge`: `bun run contracts:check`, `bun run test:integration`, `bun run test:smoke`. Integration: 44/44 pass through the real bridge with compact schemas. `contracts:check` and packaged smoke still to run (CI).
 - [ ] 3.3 From the repository root: `bunx @fission-ai/openspec@1.5.0 validate --all --strict --no-interactive` and `moon run root:openspec-validate` (pre-archive rejection naming only this change is expected).
 - [ ] 3.4 Verify conformance with `$openspec-verify-change`, then sync and archive with `$openspec-archive-change`, and rerun the protected gate.
