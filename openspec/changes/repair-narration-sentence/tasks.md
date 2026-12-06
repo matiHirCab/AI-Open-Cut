@@ -1,6 +1,6 @@
 ## 1. Approval and canonical cases
 
-- [ ] 1.1 Obtain explicit approval of proposal, design, delta specs and tasks before executable edits; record artifact SHA-256 in approval.md.
+- [x] 1.1 Obtain explicit approval of proposal, design, delta specs and tasks before executable edits; record artifact SHA-256 in approval.md.
 - [ ] 1.2 Author canonical `narration-repair-v1` positive/negative cases (shorter/equal/longer, gap fit/fail, ripple, collisions, locks, stale revision, blank/oversized text) independently of live output; register owner and consumers.
 
 ## 2. Core
