@@ -15,8 +15,8 @@ describe("release documentation corpus", () => {
     const value: Record<string, unknown> = structuredClone(
       readDocumentationExample()
     );
-    expect(value.projectSchemaVersion).toBe(48);
-    for (const projectSchemaVersion of [47, 49, undefined, "48"]) {
+    expect(value.projectSchemaVersion).toBe(49);
+    for (const projectSchemaVersion of [48, 50, undefined, "49"]) {
       const invalid = { ...value, projectSchemaVersion };
       if (projectSchemaVersion === undefined) {
         Reflect.deleteProperty(invalid, "projectSchemaVersion");

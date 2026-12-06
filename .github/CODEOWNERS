@@ -633,3 +633,12 @@
 # Schema48 artwork/narration integration parity.
 /apps/agent-bridge/tests/artwork-integration.test.ts @matiHirCab
 /apps/agent-bridge/tests/fixtures/artwork-integration-* @matiHirCab
+# Reviewed single-sentence narration repair (#210)
+/contracts/narration-repair-v1.json @matiHirCab
+/crates/editor-core/src/store/narration_repair.rs @matiHirCab
+/crates/editor-core/tests/narration_repair.rs @matiHirCab
+/apps/agent-bridge/src/narration-repair/transport.ts @matiHirCab
+/apps/agent-bridge/src/narration-repair/workflow.ts @matiHirCab
+/apps/agent-bridge/src/server/narration-repair.ts @matiHirCab
+/apps/agent-bridge/tests/narration-repair.test.ts @matiHirCab
+/apps/agent-bridge/tests/fixtures/narration-repair-projection.ts @matiHirCab

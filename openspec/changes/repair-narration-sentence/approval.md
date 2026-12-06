@@ -15,3 +15,13 @@ specs/project-persistence/spec.md e366eec1c21e9315b61dffc0fd7c0a82ee7d4dcb4d102f
 ```
 
 Task checkbox updates track observed completion and do not change approved behavior. Any material behavioral change needs another explicit approval before code.
+
+## Implementation precision notes (pending Matias's acknowledgement on the PR)
+
+These refine the approved artifacts without changing the user-visible outcome. They are listed so the reviewer can accept or reject each one explicitly.
+
+1. MCP surface: five tools instead of three. `narration_repair_prepare` returns a standard job (kind `preview_range` with a review artifact, or `tts` when `preview` is `false`), so the plan is read with the added read-only `narration_repair_result`; `jobSchema` is unchanged. The read-only `narration_repair_reconcile` resolves an uncertain accept, mirroring narration block publication. Tool definitions live in `contracts/narration-repair-v1.json`, not in `mcp-surface-v1.json`.
+2. Previous asset retention: the record names `previousAssetId`. Accept removes the previous asset from current state unless a draft still references it; retained undo history keeps its bytes until normal eviction, so undo restores the original audio. Validation does not require the previous asset to stay present, because that would break projects after history eviction.
+3. Channel style pack capture accepts schema49 sources (delta `specs/channel-style-packs/spec.md`). Without it, capture would reject every project after this schema bump.
+4. Drafts: EditDraft v2 snapshots carry no narration manifests (existing narration-blocks behavior), so a repair record cannot appear in a draft. Forged and future coverage is for current state and retained history.
+5. Preview range is clipped to the candidate's duration, so a shorter keep-timing replacement at the end of the timeline still renders.

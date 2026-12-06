@@ -7,11 +7,16 @@ import {
   removeDurableOwnershipAddition,
   restoreDurableRaw,
 } from "./durable-production-projection";
+import {
+  removeNarrationRepairIntegration,
+  restoreNarrationRepairRaw,
+} from "./narration-repair-projection";
 
-export const removeDurableIntegration = <T>(source: T, copy = true): T => {
-  if (!source || typeof source !== "object") {
-    return source;
+export const removeDurableIntegration = <T>(input: T, copy = true): T => {
+  if (!input || typeof input !== "object") {
+    return input;
   }
+  const source = removeNarrationRepairIntegration(input, copy);
   const value = source as Record<string, unknown>;
   const categories = value.categories as Record<string, unknown> | undefined;
   const hasDurable =
@@ -68,7 +73,7 @@ export const removeDurableIntegration = <T>(source: T, copy = true): T => {
 };
 
 export const restoreDurableIntegrationRaw = (input: string): string => {
-  const raw = restoreDurableRaw(input);
+  const raw = restoreDurableRaw(restoreNarrationRepairRaw(input));
   const source = JSON.parse(raw);
   const projected = removeDurableIntegration(source);
   if (JSON.stringify(source) === JSON.stringify(projected)) {

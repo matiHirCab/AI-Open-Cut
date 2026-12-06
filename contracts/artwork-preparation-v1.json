@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "projectSchemaVersion": 48,
+  "projectSchemaVersion": 49,
   "operations": [
     "commit_artwork",
     "prepare_artwork"

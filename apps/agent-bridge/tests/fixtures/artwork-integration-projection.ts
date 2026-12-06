@@ -2,6 +2,10 @@ import { deepStrictEqual } from "node:assert/strict";
 import contract from "../../../../contracts/artwork-preparation-v1.json";
 import historical from "./artwork-additions.json";
 import { removeArtworkAdditions } from "./artwork-projection";
+import {
+  removeNarrationRepairIntegration,
+  restoreNarrationRepairRaw,
+} from "./narration-repair-projection";
 
 type Document = Record<string, unknown>;
 const versionPaths = [
@@ -41,7 +45,10 @@ export const removeArtworkIntegration = <T>(source: T, copy = true): T => {
   if (!source || typeof source !== "object") {
     return source;
   }
-  let result = (copy ? structuredClone(source) : source) as Document;
+  let result = removeNarrationRepairIntegration(
+    copy ? structuredClone(source) : source,
+    false
+  ) as Document;
   if (result.projectSchemaVersion === 48) {
     result.projectSchemaVersion = 47;
   } else if (result.toolDefinitions) {
@@ -82,7 +89,8 @@ export const removeArtworkIntegration = <T>(source: T, copy = true): T => {
   return result as T;
 };
 
-export const restoreArtworkIntegrationRaw = (input: string): string => {
+export const restoreArtworkIntegrationRaw = (current: string): string => {
+  const input = restoreNarrationRepairRaw(current);
   const source = JSON.parse(input) as Document;
   const result = removeArtworkIntegration(source);
   if (JSON.stringify(source) === JSON.stringify(result)) {

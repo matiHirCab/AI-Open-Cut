@@ -35,9 +35,9 @@ impl EditorCore {
         crate::persistence::require_no_pending_transaction(self.storage.as_ref(), &dir)?;
         let source: Project = read_json(self.storage.as_ref(), &project_path(&dir))?;
         check_revision(&source, capture.expected_revision)?;
-        if !matches!(source.schema_version, 46..=48) {
+        if !matches!(source.schema_version, 46..=49) {
             return Err(invalid(
-                "capture requires a compatible schema46/47/48 source; explicitly open/migrate unsupported sources first",
+                "capture requires a compatible schema46/47/48/49 source; explicitly open/migrate unsupported sources first",
             ));
         }
         validate_project_visual_properties(&source)?;

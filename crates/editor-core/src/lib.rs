@@ -45,7 +45,9 @@ pub use renderer::{
 pub use store::{
     ChannelAppliedCaptionRole, ChannelAppliedComponent, ChannelCaptureResult,
     ChannelPackApplyResult, ChannelPackList, CommitGeneratedAssetRequest,
-    CommitGeneratedAssetResult, CommitNarrationBlocksResult, CommitTranscriptionRequest,
-    EditorCore, ProjectSummary, ReplaceGeneratedAssetRequest, ReplaceGeneratedAssetResult,
-    ResolvedAssetInput, TranscriptionSegment, WriteResult,
+    CommitGeneratedAssetResult, CommitNarrationBlocksResult, CommitNarrationRepairResult,
+    CommitTranscriptionRequest, DEFAULT_NARRATION_REPAIR_CONTEXT_MS, EditorCore,
+    MAX_NARRATION_REPAIR_CONTEXT_MS, NarrationRepairCandidate, ProjectSummary,
+    ReplaceGeneratedAssetRequest, ReplaceGeneratedAssetResult, ResolvedAssetInput,
+    TranscriptionSegment, WriteResult, narration_repair_review_range,
 };

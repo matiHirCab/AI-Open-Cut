@@ -685,7 +685,7 @@ export const statusSchema = z
         projectsDirectory: pathDiagnosticSchema,
       })
       .strict(),
-    projectSchemaVersion: z.literal(48).optional(),
+    projectSchemaVersion: z.literal(49).optional(),
     protocolVersion: z.literal(1),
     ready: z.boolean(),
     styledTextLayersVersion: z.literal(1).optional(),
@@ -1084,6 +1084,8 @@ export const narrationPlanInputSchema = narrationModels.planInput;
 export const narrationPlanSchema = narrationModels.plan;
 export const narrationPreparedBlockSchema = narrationModels.prepared;
 export const narrationManifestSchema = narrationModels.manifest;
+export const narrationRepairTimingPolicySchema = narrationModels.timingPolicy;
+export const narrationRepairFitActionSchema = narrationModels.fitAction;
 
 export const speechAlignmentSchema = z
   .object({
@@ -2134,7 +2136,7 @@ export const projectStateSchema = z
         name: z.string(),
         narrationManifests: z.array(narrationManifestSchema).max(32),
         revision: z.int().nonnegative(),
-        schemaVersion: z.literal(48),
+        schemaVersion: z.literal(49),
         settings: z
           .object({
             fps: z.int().positive(),

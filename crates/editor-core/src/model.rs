@@ -48,7 +48,7 @@ pub use text_layout::*;
 
 use crate::error::{CoreError, ErrorCode};
 
-pub const PROJECT_SCHEMA_VERSION: u32 = 48;
+pub const PROJECT_SCHEMA_VERSION: u32 = 49;
 
 pub const MAX_MARKERS_PER_COMPOSITION: usize = 4096;
 
@@ -195,6 +195,19 @@ impl TryFrom<ProjectDocument> for Project {
     fn try_from(mut value: ProjectDocument) -> Result<Self, Self::Error> {
         if value.schema_version < 47 && value.narration_manifests.is_some() {
             return Err("narration manifests require schema47".into());
+        }
+        if value.schema_version < 49
+            && value
+                .narration_manifests
+                .as_ref()
+                .and_then(Option::as_ref)
+                .is_some_and(|manifests| {
+                    manifests
+                        .iter()
+                        .any(|m| m.blocks.iter().any(|b| b.repair.is_some()))
+                })
+        {
+            return Err("narration repair records require schema 49".into());
         }
         if value.schema_version >= 47
             && value

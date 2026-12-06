@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "projectSchemaVersion": 48,
+  "projectSchemaVersion": 49,
   "operations": [
     "commit_narration_blocks",
     "detach_narration_block",
