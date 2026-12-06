@@ -9,6 +9,7 @@ import {
   registerContextResources,
   registerWorkflowPrompts,
 } from "./server/context";
+import { registerCreatorTools } from "./server/creator";
 import { registerDraftTools } from "./server/drafts";
 import { registerJobTools } from "./server/jobs";
 import { registerProductionRequestTools } from "./server/production-requests";
@@ -51,6 +52,7 @@ export const createServer = (
   registerJobTools(server, dependencies);
   registerDraftTools(server, dependencies);
   registerTranscriptionTools(server, dependencies);
+  registerCreatorTools(server, dependencies);
   registerContextResources(server, dependencies);
   registerWorkflowPrompts(server);
   return server;
