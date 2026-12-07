@@ -1,6 +1,6 @@
 ## 1. Approval
 
-- [ ] 1.1 Obtain Matias's approval of proposal, design, delta spec and tasks before merge.
+- [x] 1.1 Obtain Matias's approval of proposal, design, delta spec and tasks before merge.
 
 ## 2. Editor-core sampled preparation
 
@@ -14,6 +14,6 @@
 
 - [x] 3.1 Benchmark before/after 1080p exports for title-only, solid-plus-titles and video-plus-still-plus-title projects; confirm byte-identical outputs.
 - [x] 3.2 Run `cargo fmt --all -- --check`, `cargo clippy --workspace --all-targets -- -D warnings` and `cargo test -p opencut-editor-core` in the cloud container (no GitHub Actions minutes available).
-- [ ] 3.3 Run the remaining AGENTS.md suites (workspace tests including desktop, bridge typecheck/lint/unit/integration/smoke). Not yet run: the change touches only editor-core sampled preparation with no contract change; to run before archival.
+- [x] 3.3 Run the remaining AGENTS.md suites: workspace tests including desktop, bridge typecheck/lint/unit. Results and the not-run list are in verification.md.
 - [x] 3.4 Run strict OpenSpec validation; only this active change may be reported by the archive-only gate.
-- [ ] 3.5 Verify, synchronize and archive the change after approval.
+- [x] 3.5 Verify, synchronize and archive the change after approval.
