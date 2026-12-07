@@ -11,7 +11,7 @@ permissions:
 jobs:
   full-rules-screen-parity:
     name: Full 1920x1080 rules-screen parity
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 240
     steps:
       - uses: actions/checkout@v4

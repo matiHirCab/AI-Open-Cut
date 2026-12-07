@@ -1,0 +1,7 @@
+# Keep in sync with the `rust` pin in .prototools. Without this file, cargo on
+# hosted runners resolves to the image's preinstalled stable toolchain instead
+# of the pinned version, so new Clippy lints break CI without a code change.
+[toolchain]
+channel = "1.97.0"
+components = ["clippy", "rustfmt"]
+profile = "minimal"
