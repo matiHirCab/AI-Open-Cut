@@ -205,5 +205,7 @@ describe("published tool schemas", () => {
     }
     expect(compacted.bytes).toBeLessThanOrEqual(TOOLS_LIST_BUDGET_BYTES);
     expect(compacted.bytes).toBeLessThan(expanded.bytes / 5);
-  });
+    // Builds and deep-compares about 10 MB of JSON Schema: about 4.5 s alone
+    // on Linux, and it timed out at the 5 s default on the Windows CI runner.
+  }, 60_000);
 });
