@@ -1,6 +1,6 @@
 ## 1. Approval
 
-- [ ] 1.1 Matias approves this proposal, spec and design, including the separate catalog decision.
+- [x] 1.1 Matias approves this proposal, spec and design, including the separate catalog decision.
 
 ## 2. Bridge adapters (apps/agent-bridge)
 
@@ -18,5 +18,5 @@
 
 ## 5. Verification and archive
 
-- [ ] 5.1 Run typecheck, lint, `openspec validate --strict`, and the MCP smoke test on a built bridge.
-- [ ] 5.2 After approval, verify the change, archive it into `openspec/specs/creator-mcp-tools`, and rerun validation.
+- [x] 5.1 Run typecheck, lint, `openspec validate --strict`, and the MCP smoke test on a built bridge.
+- [x] 5.2 After approval, verify the change, archive it into `openspec/specs/creator-mcp-tools`, and rerun validation.
