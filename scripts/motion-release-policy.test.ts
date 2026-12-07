@@ -2,6 +2,7 @@ import { expect, it } from "bun:test";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { CHANNEL_WORKFLOW_LINE, restoreChannelWorkflowPredecessor } from "./channel-pack-workflow-projection";
+import { RUST_CACHE_STEP, restoreCiSpeedWorkflowPredecessor } from "./ci-speed-workflow-projection";
 const root = resolve(import.meta.dir, "..");
 const workflow = readFileSync(resolve(root, ".github/workflows/motion-release-gates.yml"), "utf8");
 const driver = readFileSync(resolve(root, "apps/agent-bridge/scripts/run-motion-release.ts"), "utf8");
@@ -113,7 +114,7 @@ for (const [name, hash] of FROZEN) {
   it(`retains verified predecessor ${name} and rejects altered bytes`, () => {
     const original = readFileSync(resolve(root, name));
     const digest = (bytes: Uint8Array) => new Bun.CryptoHasher("sha256").update(bytes).digest("hex");
-    const predecessor = (bytes: Uint8Array) => name === ".github/workflows/bun-ci.yml" ? Buffer.from(restoreChannelWorkflowPredecessor(Buffer.from(bytes).toString("utf8"))) : bytes;
+    const predecessor = (bytes: Uint8Array) => name === ".github/workflows/bun-ci.yml" ? Buffer.from(restoreChannelWorkflowPredecessor(restoreCiSpeedWorkflowPredecessor(Buffer.from(bytes).toString("utf8")))) : bytes;
     expect(digest(predecessor(original))).toBe(hash);
     const changed = Buffer.from(original);
     changed[0] = (changed[0] ?? 0) ^ 1;
@@ -129,7 +130,19 @@ for (const mutation of ["missing", "duplicate", "masked", "moved", "wrong binary
       : mutation === "masked" ? current.replace(CHANNEL_WORKFLOW_LINE, CHANNEL_WORKFLOW_LINE.trimEnd() + " || true\n")
       : mutation === "moved" ? current.replace(CHANNEL_WORKFLOW_LINE, "") + CHANNEL_WORKFLOW_LINE
       : current.replace(CHANNEL_WORKFLOW_LINE, CHANNEL_WORKFLOW_LINE.replace("target/debug/opencut-headless", "target/release/foreign-headless"));
-    expect(() => restoreChannelWorkflowPredecessor(changed)).toThrow();
+    expect(() => restoreChannelWorkflowPredecessor(restoreCiSpeedWorkflowPredecessor(changed))).toThrow();
+  });
+}
+
+for (const mutation of ["floating runner", "missing cache", "duplicate cache", "serial tests", "all-target golden"] as const) {
+  it(`rejects unapproved ${mutation} before the unchanged frozen predecessor proof`, () => {
+    const current = readFileSync(resolve(root, ".github/workflows/bun-ci.yml"), "utf8");
+    const changed = mutation === "floating runner" ? current.replace("runs-on: ubuntu-24.04", "runs-on: ubuntu-latest")
+      : mutation === "missing cache" ? current.replace(RUST_CACHE_STEP, "")
+      : mutation === "duplicate cache" ? current.replace(RUST_CACHE_STEP, RUST_CACHE_STEP.repeat(2))
+      : mutation === "serial tests" ? current.replace("cargo nextest run --workspace --no-fail-fast", "cargo test --workspace")
+      : current.replace(" --lib renderer::golden::native_golden_render_conformance", " renderer::golden::native_golden_render_conformance");
+    expect(() => restoreCiSpeedWorkflowPredecessor(changed)).toThrow();
   });
 }
 
