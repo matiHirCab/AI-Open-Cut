@@ -228,6 +228,16 @@ The guidance requires missing-reference resolution before editing, atomic rollba
 
 The bridge advertises `ephemeral_jobs_v1`. Jobs/results/tokens are process-local; `JOB_NOT_FOUND` after restart does not prove an atomic project commit or export failed. New producer admission fails closed after a crash until operator reconciliation of the exclusive TTS-work-root marker. Read [job restart and reconciliation](job-restart.md) for safe client retries, runtime ownership and conservative crash recovery.
 
+## Creator tools over MCP
+
+Three creator workflows that began as source CLIs are also MCP tools. They call the same services, so limits, validation and errors are the same as in the linked pages.
+
+- **Narration blocks** ([details](narration-blocks.md)): `narration_blocks_plan` splits text into blocks with a pinned narration profile. `narration_blocks_preview` starts a `tts` job that speaks every block; poll it with `job_get_status`, then read the group with `narration_blocks_preview_result`. `narration_blocks_commit` inserts the ready group on an audio track as one undoable edit. After a commit with an unknown outcome, use `narration_blocks_reconcile`, or `narration_blocks_discard` with `abandon: true`. Only one narration command runs at a time; groups live in the bridge process and are lost on restart.
+- **Channel style packs** ([details](channel-style-packs.md)): `channel_pack_list`, `channel_pack_get` (set `asPackageJson` to export), `channel_pack_capture`, `channel_pack_update`, `channel_pack_import` and `channel_pack_apply`.
+- **Short candidates** ([details](short-candidate-planning.md)): `short_candidates_plan` ranks short-video candidates from an approved transcript. Planner failures use the shared error codes: `INVALID_ARGUMENT`, `VALIDATION_FAILED`, `REVISION_CONFLICT` or `INTERNAL_ERROR`.
+
+Their definitions are in `contracts/creator-mcp-tools-v1.json`.
+
 ## Channel pack source workflow
 
 See [reusable channel style packs](channel-style-packs.md) for explicit capture, portable import/export and independent native application through the experimental source CLI. Existing MCP and desktop interfaces retain their documented behavior.

@@ -18,6 +18,7 @@ import type { ZodType } from "zod/v4";
 import audioAnalysis from "../../../contracts/audio-analysis-v1.json";
 import audioBusDucking from "../../../contracts/audio-bus-ducking-v1.json";
 import busCatalog from "../../../contracts/audio-buses-v1.json";
+import creatorTools from "../../../contracts/creator-mcp-tools-v1.json";
 import durableProduction from "../../../contracts/durable-production-requests-v1.json";
 import catalog from "../../../contracts/masked-hero-reveal-v1.json";
 import masterNormalization from "../../../contracts/master-normalization-v1.json";
@@ -300,7 +301,11 @@ fn main(){let args:Vec<_>=std::env::args_os().skip(1).collect();for argument in 
       expect(status.subsystems.rendering.ready).toBe(true);
       const { tools } = await client.request({ method: "tools/list" });
       expect(tools.map((tool) => tool.name).sort()).toEqual(
-        [...mcpSurface.tools, ...narrationRepair.mcpTools].sort()
+        [
+          ...mcpSurface.tools,
+          ...creatorTools.tools,
+          ...narrationRepair.mcpTools,
+        ].sort()
       );
       const narrationProfileTools = [
         "narration_profile_apply",
@@ -316,6 +321,7 @@ fn main(){let args:Vec<_>=std::env::args_os().skip(1).collect();for argument in 
         expect(tools.filter((tool) => tool.name === name)).toHaveLength(1);
       }
       const addedTools = [
+        ...creatorTools.tools,
         ...durableProduction.toolNames,
         ...narrationProfileTools,
         "speech_markers_generate",
