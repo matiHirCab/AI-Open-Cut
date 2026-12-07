@@ -10,6 +10,7 @@ use std::{
     io::{BufRead, BufReader, Read, Write},
     path::Path,
     process::{Command, Stdio},
+    sync::mpsc,
     thread,
     time::{Duration, Instant},
 };
@@ -24,6 +25,10 @@ use crate::{
 pub(crate) const SPAWN_STAGE: &str = "spawn";
 pub(crate) const RENDER_STAGE: &str = "render";
 pub(crate) const STDERR_TAIL_BYTES: usize = 16_384;
+/// Frames queued between native compositing and the encoder pipe. Zero is a
+/// rendezvous: the writer holds one frame while the next one is composed, so
+/// at most two serialized frames are live, as certification already assumes.
+const VISUAL_STREAM_QUEUE_FRAMES: usize = 0;
 pub(crate) const STDERR_EXCERPT_BYTES: usize = 4_096;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -952,12 +957,37 @@ impl ProcessExecutor for SystemProcessExecutor {
                 .stdin
                 .take()
                 .ok_or_else(|| CoreError::render_failure("visual_prepare", None, None))?;
-            for frame in 0..frames {
-                stdin
-                    .write_all(&produce(frame)?)
-                    .map_err(|_| CoreError::render_failure("visual_prepare", None, None))?;
-            }
-            Ok(())
+            // Compose the next frame while the encoder consumes the previous
+            // one. Frames stay in order and at most two serialized frames are live.
+            let (sender, receiver) = mpsc::sync_channel::<Vec<u8>>(VISUAL_STREAM_QUEUE_FRAMES);
+            thread::scope(|scope| {
+                let writer = scope.spawn(move || {
+                    for frame in receiver {
+                        stdin.write_all(&frame)?;
+                    }
+                    Ok::<(), std::io::Error>(())
+                });
+                let mut produced = Ok(());
+                for frame in 0..frames {
+                    match produce(frame) {
+                        Ok(bytes) => {
+                            if sender.send(bytes).is_err() {
+                                break; // The writer failed; its error is reported below.
+                            }
+                        }
+                        Err(error) => {
+                            produced = Err(error);
+                            break;
+                        }
+                    }
+                }
+                drop(sender);
+                let written = writer
+                    .join()
+                    .unwrap_or_else(|p| std::panic::resume_unwind(p));
+                produced?;
+                written.map_err(|_| CoreError::render_failure("visual_prepare", None, None))
+            })
         })();
         if result.is_err() {
             let _ = child.kill();

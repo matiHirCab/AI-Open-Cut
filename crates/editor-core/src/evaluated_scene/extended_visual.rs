@@ -756,7 +756,7 @@ pub(crate) fn certified_media_source_time(
 
 // Conservative peak, including rasterizer scratch, RGBA decode/serialization buffers,
 // three output working rasters (scene, shutter average, layer), and the shared cache.
-pub(super) const MAX_COMPOSITION_BYTES: u64 = 1_073_741_824;
+pub(crate) const MAX_COMPOSITION_BYTES: u64 = 1_073_741_824;
 const CACHE_RESERVATION_BYTES: u64 = 67_108_864;
 pub(crate) fn certify_composition_memory(
     canvas: (u32, u32),
@@ -764,6 +764,36 @@ pub(crate) fn certify_composition_memory(
     effects: &[VisualEffect],
     density: f64,
 ) -> Result<u64, CoreError> {
+    let attempted_bytes = composition_memory_bytes(canvas, source, effects, density)?;
+    let bytes = attempted_bytes
+        .filter(|b| *b <= MAX_COMPOSITION_BYTES)
+        .ok_or_else(|| {
+            CoreError::budget(
+                "linear composition live memory exceeds limits",
+                RenderBudget::CompositionBytes,
+                MAX_COMPOSITION_BYTES,
+                attempted_bytes,
+                vec![],
+            )
+        })?;
+    #[cfg(test)]
+    crate::error::dense_scene_observations::charge(
+        RenderBudget::CompositionBytes,
+        MAX_COMPOSITION_BYTES,
+        bytes,
+    );
+    Ok(bytes)
+}
+
+/// The conservative live composition bytes that [`certify_composition_memory`]
+/// admits against [`MAX_COMPOSITION_BYTES`], without recording observations.
+/// `Ok(None)` reports arithmetic overflow.
+pub(crate) fn composition_memory_bytes(
+    canvas: (u32, u32),
+    source: (u32, u32),
+    effects: &[VisualEffect],
+    density: f64,
+) -> Result<Option<u64>, CoreError> {
     let pad = effects
         .iter()
         .map(|effect| match effect {
@@ -816,24 +846,7 @@ pub(crate) fn certify_composition_memory(
                 .and_then(|v| b.checked_add(v))
         })
         .and_then(|b| b.checked_add(CACHE_RESERVATION_BYTES + 1_048_576));
-    let bytes = attempted_bytes
-        .filter(|b| *b <= MAX_COMPOSITION_BYTES)
-        .ok_or_else(|| {
-            CoreError::budget(
-                "linear composition live memory exceeds limits",
-                RenderBudget::CompositionBytes,
-                MAX_COMPOSITION_BYTES,
-                attempted_bytes,
-                vec![],
-            )
-        })?;
-    #[cfg(test)]
-    crate::error::dense_scene_observations::charge(
-        RenderBudget::CompositionBytes,
-        MAX_COMPOSITION_BYTES,
-        bytes,
-    );
-    Ok(bytes)
+    Ok(attempted_bytes)
 }
 
 pub(crate) fn sample_transform(
