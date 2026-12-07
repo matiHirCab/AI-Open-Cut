@@ -5,6 +5,7 @@ import type { HeadlessClient } from "./headless";
 import { SERVER_INSTRUCTIONS } from "./instructions";
 import type { JobRegistry } from "./jobs";
 import type { DurableProductionService } from "./production-requests/service";
+import { publishCompactToolSchemas } from "./server/compact-schemas";
 import {
   registerContextResources,
   registerWorkflowPrompts,
@@ -29,9 +30,11 @@ export const createServer = (
   transcription: TranscriptionApplicationService,
   production?: DurableProductionService
 ) => {
-  const server = new McpServer(
-    { name: "opencut-agent-bridge", version: "0.1.0" },
-    { instructions: SERVER_INSTRUCTIONS }
+  const server = publishCompactToolSchemas(
+    new McpServer(
+      { name: "opencut-agent-bridge", version: "0.1.0" },
+      { instructions: SERVER_INSTRUCTIONS }
+    )
   );
   const dependencies: ServerDependencies = {
     config,
@@ -43,6 +46,16 @@ export const createServer = (
     transcription,
   };
 
+  registerBridgeCapabilities(server, dependencies);
+  return server;
+};
+
+// Registers every tool, resource and prompt. createServer publishes the tool
+// schemas compacted; tests register onto a plain server to compare.
+export const registerBridgeCapabilities = (
+  server: McpServer,
+  dependencies: ServerDependencies
+) => {
   registerProjectTools(server, dependencies);
   registerTimelineTools(server, dependencies);
   registerRenderTools(server, dependencies);
@@ -53,5 +66,4 @@ export const createServer = (
   registerTranscriptionTools(server, dependencies);
   registerContextResources(server, dependencies);
   registerWorkflowPrompts(server);
-  return server;
 };
