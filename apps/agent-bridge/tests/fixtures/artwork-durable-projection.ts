@@ -11,12 +11,33 @@ import {
   removeNarrationRepairIntegration,
   restoreNarrationRepairRaw,
 } from "./narration-repair-projection";
+import {
+  hasRevealComparisonAddition,
+  removeRevealComparisonAddition,
+  restoreRevealComparisonRaw,
+} from "./reveal-comparison-projection";
 
+/**
+ * Strip later additions outermost first (#210 repair, then #212), then apply
+ * the reviewed inverse. Identity is preserved when nothing is removed.
+ */
 export const removeDurableIntegration = <T>(input: T, copy = true): T => {
-  if (!input || typeof input !== "object") {
-    return input;
+  const stripped = removeNarrationRepairIntegration(input, copy);
+  const owned = copy && stripped === input;
+  return hasRevealComparisonAddition(stripped)
+    ? removeDurableIntegrationOnly(
+        removeRevealComparisonAddition(
+          owned ? structuredClone(stripped) : stripped
+        ),
+        false
+      )
+    : removeDurableIntegrationOnly(stripped, owned);
+};
+
+const removeDurableIntegrationOnly = <T>(source: T, copy: boolean): T => {
+  if (!source || typeof source !== "object") {
+    return source;
   }
-  const source = removeNarrationRepairIntegration(input, copy);
   const value = source as Record<string, unknown>;
   const categories = value.categories as Record<string, unknown> | undefined;
   const hasDurable =
@@ -73,7 +94,9 @@ export const removeDurableIntegration = <T>(input: T, copy = true): T => {
 };
 
 export const restoreDurableIntegrationRaw = (input: string): string => {
-  const raw = restoreDurableRaw(restoreNarrationRepairRaw(input));
+  const raw = restoreDurableRaw(
+    restoreRevealComparisonRaw(restoreNarrationRepairRaw(input))
+  );
   const source = JSON.parse(raw);
   const projected = removeDurableIntegration(source);
   if (JSON.stringify(source) === JSON.stringify(projected)) {

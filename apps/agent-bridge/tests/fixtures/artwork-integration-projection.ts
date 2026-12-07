@@ -6,6 +6,10 @@ import {
   removeNarrationRepairIntegration,
   restoreNarrationRepairRaw,
 } from "./narration-repair-projection";
+import {
+  removeRevealComparisonAddition,
+  restoreRevealComparisonRaw,
+} from "./reveal-comparison-projection";
 
 type Document = Record<string, unknown>;
 const versionPaths = [
@@ -45,10 +49,13 @@ export const removeArtworkIntegration = <T>(source: T, copy = true): T => {
   if (!source || typeof source !== "object") {
     return source;
   }
-  let result = removeNarrationRepairIntegration(
-    copy ? structuredClone(source) : source,
-    false
-  ) as Document;
+  // Later additions are removed outermost first: #210 repair, then #212.
+  let result = removeRevealComparisonAddition(
+    removeNarrationRepairIntegration(
+      copy ? structuredClone(source) : source,
+      false
+    ) as Document
+  );
   if (result.projectSchemaVersion === 48) {
     result.projectSchemaVersion = 47;
   } else if (result.toolDefinitions) {
@@ -90,7 +97,7 @@ export const removeArtworkIntegration = <T>(source: T, copy = true): T => {
 };
 
 export const restoreArtworkIntegrationRaw = (current: string): string => {
-  const input = restoreNarrationRepairRaw(current);
+  const input = restoreRevealComparisonRaw(restoreNarrationRepairRaw(current));
   const source = JSON.parse(input) as Document;
   const result = removeArtworkIntegration(source);
   if (JSON.stringify(source) === JSON.stringify(result)) {

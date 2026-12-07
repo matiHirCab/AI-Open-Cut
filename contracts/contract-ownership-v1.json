@@ -2045,6 +2045,18 @@
         "crates/editor-core/tests/speech_alignment.rs"
       ]
     },
+    "nativeRevealComparison": {
+      "canonical": "contracts/native-reveal-comparison-v1.json",
+      "consumers": [
+        "apps/agent-bridge/src/server/context.ts",
+        "crates/editor-core/tests/native_reveal_comparison.rs",
+        "apps/agent-bridge/tests/native-reveal-comparison.test.ts",
+        "apps/agent-bridge/tests/native-reveal-comparison-workflow.ts",
+        "apps/agent-bridge/tests/fixtures/reveal-comparison-projection.ts",
+        "apps/agent-bridge/tests/contracts.test.ts",
+        "docs/native-reveal-comparison.md"
+      ]
+    },
     "narrationRepair": {
       "canonical": "contracts/narration-repair-v1.json",
       "consumers": [

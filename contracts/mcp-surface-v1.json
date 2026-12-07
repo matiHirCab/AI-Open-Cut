@@ -66,6 +66,10 @@
       "uriTemplate": "opencut://jobs/{jobId}"
     },
     {
+      "name": "native-reveal-comparison-v1",
+      "uriTemplate": "opencut://recipes/native-reveal-comparison-v1"
+    },
+    {
       "name": "project-draft",
       "uriTemplate": "opencut://projects/{projectId}/drafts/{draftId}"
     },
