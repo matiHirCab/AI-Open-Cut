@@ -272,6 +272,10 @@ it.each(["close", "cancel"])(
   }
 );
 
+// Real Python child fixtures need a runner deadline above the provider's 5 s
+// request deadline so loaded Windows runners report the provider outcome.
+const workerTestTimeoutMs = 20_000;
+
 const worker = (timeout = 5000) =>
   new FasterWhisperTranscriber(
     loadBridgeConfig({
@@ -369,26 +373,30 @@ it("preserves independently captured prior operation/provider/ownership catalogs
   expect(orderedEffectDigest(owners)).toBe(ownershipPin.semanticSha256);
 });
 
-it("rejects malformed worker output with the dedicated stable code", async () => {
-  const p = worker();
-  try {
-    await p.status();
-    await expect(
-      p.align(
-        "provider-only.wav",
-        "__malformed_alignment__",
-        undefined,
-        1000,
-        new AbortController().signal
-      )
-    ).rejects.toMatchObject({
-      code: "TRANSCRIPTION_INVALID_OUTPUT",
-      retryable: false,
-    });
-  } finally {
-    await p.close();
-  }
-});
+it(
+  "rejects malformed worker output with the dedicated stable code",
+  async () => {
+    const p = worker();
+    try {
+      await p.status();
+      await expect(
+        p.align(
+          "provider-only.wav",
+          "__malformed_alignment__",
+          undefined,
+          1000,
+          new AbortController().signal
+        )
+      ).rejects.toMatchObject({
+        code: "TRANSCRIPTION_INVALID_OUTPUT",
+        retryable: false,
+      });
+    } finally {
+      await p.close();
+    }
+  },
+  workerTestTimeoutMs
+);
 
 it("rejects malformed explicit support and missing advertised implementation", async () => {
   const p = provider();
@@ -415,44 +423,48 @@ it("rejects malformed explicit support and missing advertised implementation", a
   await service.close();
 });
 
-it("shares one bounded FIFO between alignment and ordinary transcription", async () => {
-  const p = worker();
-  try {
-    await p.status();
-    const first = p.align(
-      "provider-only.wav",
-      "__slow_alignment__",
-      undefined,
-      1000,
-      new AbortController().signal
-    );
-    await Promise.resolve();
-    const second = p.transcribe(
-      "provider-only.wav",
-      undefined,
-      1000,
-      new AbortController().signal
-    );
-    await expect(
-      p.align(
+it(
+  "shares one bounded FIFO between alignment and ordinary transcription",
+  async () => {
+    const p = worker();
+    try {
+      await p.status();
+      const first = p.align(
         "provider-only.wav",
-        "third",
+        "__slow_alignment__",
         undefined,
         1000,
         new AbortController().signal
-      )
-    ).rejects.toMatchObject({
-      code: "TRANSCRIPTION_QUEUE_FULL",
-      retryable: true,
-    });
-    expect(p.queueStatus()).toMatchObject({ active: 1, queued: 1 });
-    expect((await first).alignment?.quality).toBe("forced");
-    expect((await second).segments[0]?.text).toBe("Packaged caption");
-    expect(p.queueStatus()).toMatchObject({ active: 0, queued: 0 });
-  } finally {
-    await p.close();
-  }
-});
+      );
+      await Promise.resolve();
+      const second = p.transcribe(
+        "provider-only.wav",
+        undefined,
+        1000,
+        new AbortController().signal
+      );
+      await expect(
+        p.align(
+          "provider-only.wav",
+          "third",
+          undefined,
+          1000,
+          new AbortController().signal
+        )
+      ).rejects.toMatchObject({
+        code: "TRANSCRIPTION_QUEUE_FULL",
+        retryable: true,
+      });
+      expect(p.queueStatus()).toMatchObject({ active: 1, queued: 1 });
+      expect((await first).alignment?.quality).toBe("forced");
+      expect((await second).segments[0]?.text).toBe("Packaged caption");
+      expect(p.queueStatus()).toMatchObject({ active: 0, queued: 0 });
+    } finally {
+      await p.close();
+    }
+  },
+  workerTestTimeoutMs
+);
 
 it.each(["timeout", "cancel", "pre-cancel"])(
   "preserves typed %s failure for known-text inference",
@@ -483,7 +495,8 @@ it.each(["timeout", "cancel", "pre-cancel"])(
     } finally {
       await p.close();
     }
-  }
+  },
+  workerTestTimeoutMs
 );
 
 it.each(
@@ -557,36 +570,41 @@ it.each(
       await p.close();
       dispatched.mockRestore();
     }
-  }
+  },
+  workerTestTimeoutMs
 );
 
-it("gracefully drains active inference on direct provider close", async () => {
-  const p = worker();
-  await p.status();
-  const dispatched = vi.spyOn(NOOP_LOGGER, "debug");
-  const inference = p.align(
-    "provider-only.wav",
-    "__slow_alignment__",
-    "en",
-    1000,
-    new AbortController().signal
-  );
-  await Promise.resolve();
-  expect(dispatched).toHaveBeenCalledWith("transcription.worker.request", {
-    operation: "align",
-  });
-  const close = p.close();
-  await expect(
-    p.align(
+it(
+  "gracefully drains active inference on direct provider close",
+  async () => {
+    const p = worker();
+    await p.status();
+    const dispatched = vi.spyOn(NOOP_LOGGER, "debug");
+    const inference = p.align(
       "provider-only.wav",
-      "new",
+      "__slow_alignment__",
       "en",
       1000,
       new AbortController().signal
-    )
-  ).rejects.toMatchObject({ code: "TRANSCRIPTION_UNAVAILABLE" });
-  expect((await inference).alignment?.quality).toBe("forced");
-  await close;
-  dispatched.mockRestore();
-  expect(p.queueStatus()).toMatchObject({ active: 0, queued: 0 });
-});
+    );
+    await Promise.resolve();
+    expect(dispatched).toHaveBeenCalledWith("transcription.worker.request", {
+      operation: "align",
+    });
+    const close = p.close();
+    await expect(
+      p.align(
+        "provider-only.wav",
+        "new",
+        "en",
+        1000,
+        new AbortController().signal
+      )
+    ).rejects.toMatchObject({ code: "TRANSCRIPTION_UNAVAILABLE" });
+    expect((await inference).alignment?.quality).toBe("forced");
+    await close;
+    dispatched.mockRestore();
+    expect(p.queueStatus()).toMatchObject({ active: 0, queued: 0 });
+  },
+  workerTestTimeoutMs
+);

@@ -2,6 +2,11 @@ import { existsSync, lstatSync, readdirSync, readFileSync } from "node:fs";
 import { extname, join } from "node:path";
 
 const DEFAULT_WORKFLOW = ".github/workflows/bun-ci.yml";
+const LINUX_RUNNER = "ubuntu-24.04";
+const RUST_CACHE_ACTION = "Swatinem/rust-cache@v2";
+const RUST_CACHE_SAVE_CONDITION = "${{ github.ref == 'refs/heads/main' }}";
+const NEXTEST_INSTALL_ACTION = "taiki-e/install-action@v2";
+const NEXTEST_TOOL = "cargo-nextest@0.9.152";
 const SCHEDULED_RULES_SCREEN_WORKFLOW = ".github/workflows/rules-screen-full.yml";
 const DEFAULT_BUN_CONFIG = "bunfig.toml";
 const DEFAULT_MOON_CONFIG = "moon.yml";
@@ -59,7 +64,7 @@ const FORBIDDEN_GOLDEN_MODES = [
 ] as const;
 
 const NATIVE_PARITY_COMMAND = `mkdir -p "$(dirname "$OPENCUT_GOLDEN_REPORT_PATH")"
-cargo test --release -p opencut-editor-core renderer::golden::native_golden_render_conformance -- --exact --nocapture
+cargo test --release -p opencut-editor-core --lib renderer::golden::native_golden_render_conformance -- --exact --nocapture
 cargo test -p opencut-editor-core --lib renderer::golden::audio_bus_dsp::native_audio_bus_dsp_gain_balance_eq_overlap_compression_and_nested_master_conformance -- --exact --nocapture
 cargo test -p opencut-editor-core --lib renderer::golden::audio_bus_ducking::native_narration_bus_ducking_attack_release_routing_and_component_conformance -- --exact --nocapture
 cargo test -p opencut-editor-core --lib renderer::golden::audio_analysis::native_audio_analysis_original_pcm_statistics_loudness_warm_routes_components_and_resources -- --exact --nocapture
@@ -348,6 +353,32 @@ function validatePinnedToolchain(jobSteps: UnknownRecord[], label: string): numb
   return index;
 }
 
+function validateRustCache(step: UnknownRecord, label: string): void {
+  rejectIgnoredFailures(step, label);
+  if (step.if !== undefined || step.uses !== RUST_CACHE_ACTION) {
+    throw new Error(`${label} must use the unconditional pinned Rust cache action`);
+  }
+  requireExactKeys(step, ["name", "uses", "with"], label);
+  const options = record(step.with, `${label} with`);
+  requireExactKeys(options, ["save-if"], `${label} with`);
+  if (options["save-if"] !== RUST_CACHE_SAVE_CONDITION) {
+    throw new Error(`${label} must save only from the default branch`);
+  }
+}
+
+function validateNextestInstall(step: UnknownRecord, label: string): void {
+  rejectIgnoredFailures(step, label);
+  if (step.if !== undefined || step.uses !== NEXTEST_INSTALL_ACTION) {
+    throw new Error(`${label} must use the unconditional pinned installer action`);
+  }
+  requireExactKeys(step, ["name", "uses", "with"], label);
+  const options = record(step.with, `${label} with`);
+  requireExactKeys(options, ["tool"], `${label} with`);
+  if (options.tool !== NEXTEST_TOOL) {
+    throw new Error(`${label} must install exactly ${NEXTEST_TOOL}`);
+  }
+}
+
 function validateCheckout(step: UnknownRecord, label: string): void {
   rejectIgnoredFailures(step, label);
   if (step.if !== undefined || step.uses !== "actions/checkout@v4") {
@@ -395,8 +426,8 @@ function validateOpenSpecJob(job: UnknownRecord): void {
   if (job.name !== "OpenSpec validation") {
     throw new Error("jobs.openspec.name must be OpenSpec validation");
   }
-  if (job["runs-on"] !== "ubuntu-latest") {
-    throw new Error("jobs.openspec.runs-on must be ubuntu-latest");
+  if (job["runs-on"] !== LINUX_RUNNER) {
+    throw new Error(`jobs.openspec.runs-on must be ${LINUX_RUNNER}`);
   }
   rejectIgnoredFailures(job, "jobs.openspec");
   rejectInheritedEnvironment(job.env, "jobs.openspec.env");
@@ -645,8 +676,8 @@ function validateContractJob(job: UnknownRecord): void {
   if (job.name !== "Contract parity") {
     throw new Error("jobs.contract-parity.name must be Contract parity");
   }
-  if (job["runs-on"] !== "ubuntu-latest") {
-    throw new Error("jobs.contract-parity.runs-on must be ubuntu-latest");
+  if (job["runs-on"] !== LINUX_RUNNER) {
+    throw new Error(`jobs.contract-parity.runs-on must be ${LINUX_RUNNER}`);
   }
   rejectIgnoredFailures(job, "jobs.contract-parity");
   rejectInheritedEnvironment(job.env, "jobs.contract-parity.env");
@@ -660,6 +691,7 @@ function validateContractJob(job: UnknownRecord): void {
       undefined,
       "Install desktop native dependencies",
       "Setup pinned toolchain",
+      "Restore Rust build cache",
       "Install JavaScript dependencies",
       "Cross-language contract parity",
     ],
@@ -670,6 +702,7 @@ function validateContractJob(job: UnknownRecord): void {
   validateCriticalStep(native.step, DESKTOP_NATIVE_COMMAND, "contract-parity desktop native prerequisites");
   requireExactKeys(native.step, ["name", "run"], "contract-parity desktop native prerequisites");
   const toolchainIndex = validatePinnedToolchain(jobSteps, "contract-parity");
+  validateRustCache(jobSteps[toolchainIndex + 1]!, "contract-parity Rust cache step");
   const install = requiredStep(jobSteps, "Install JavaScript dependencies", "contract-parity");
   const parity = requiredStep(jobSteps, "Cross-language contract parity", "contract-parity");
   validateCriticalStep(install.step, "bun install --frozen-lockfile", "contract-parity install step");
@@ -695,8 +728,8 @@ function validateRenderJob(job: UnknownRecord): void {
   if (job.name !== "Render parity") {
     throw new Error("jobs.render-parity.name must be Render parity");
   }
-  if (job["runs-on"] !== "ubuntu-latest") {
-    throw new Error("jobs.render-parity.runs-on must be ubuntu-latest");
+  if (job["runs-on"] !== LINUX_RUNNER) {
+    throw new Error(`jobs.render-parity.runs-on must be ${LINUX_RUNNER}`);
   }
   rejectIgnoredFailures(job, "jobs.render-parity");
   rejectGoldenModeEnvironment(job.env, "jobs.render-parity.env");
@@ -711,6 +744,7 @@ function validateRenderJob(job: UnknownRecord): void {
       undefined,
       "Install deterministic rendering dependencies",
       "Setup pinned toolchain",
+      "Restore Rust build cache",
       "Install render bridge dependencies",
       "Native audiovisual and lifecycle parity",
       "Native raster-cache parity",
@@ -726,6 +760,7 @@ function validateRenderJob(job: UnknownRecord): void {
     "render-parity"
   );
   const toolchainIndex = validatePinnedToolchain(jobSteps, "render-parity");
+  validateRustCache(jobSteps[toolchainIndex + 1]!, "render-parity Rust cache step");
   const install = requiredStep(jobSteps, "Install render bridge dependencies", "render-parity");
   const cache = requiredStep(jobSteps, "Native raster-cache parity", "render-parity");
   const native = requiredStep(jobSteps, "Native audiovisual and lifecycle parity", "render-parity");
@@ -834,8 +869,8 @@ function validateRulesScreenJob(job: UnknownRecord): void {
   if (job.name !== "Rules-screen parity (${{ matrix.resolution }})") {
     throw new Error(`${label}.name must identify each required resolution`);
   }
-  if (job["runs-on"] !== "ubuntu-latest") {
-    throw new Error(`${label}.runs-on must be ubuntu-latest`);
+  if (job["runs-on"] !== LINUX_RUNNER) {
+    throw new Error(`${label}.runs-on must be ${LINUX_RUNNER}`);
   }
   rejectIgnoredFailures(job, label);
   rejectGoldenModeEnvironment(job.env, `${label}.env`);
@@ -915,13 +950,13 @@ function validateCorrectnessJob(job: UnknownRecord): void {
   requireExactKeys(matrix, ["os"], `${label}.strategy.matrix`);
   requireExactStringArray(
     matrix.os,
-    ["ubuntu-latest", "windows-latest", "macos-latest"],
+    [LINUX_RUNNER, "windows-latest", "macos-latest"],
     `${label}.strategy.matrix.os`
   );
   const jobSteps = steps(job, label);
   requireExactStepSequence(
     jobSteps,
-    [undefined, undefined, "Install Linux desktop dependencies", "Setup pinned toolchain", "Install JavaScript dependencies", "Rust formatting", "Strict workspace Clippy", "Rust tests", "TypeScript typecheck", "TypeScript lint", "Hermetic TypeScript unit tests", "Minimal Python worker tests"],
+    [undefined, undefined, "Install Linux desktop dependencies", "Setup pinned toolchain", "Restore Rust build cache", "Install JavaScript dependencies", "Rust formatting", "Strict workspace Clippy", "Install cargo-nextest", "Rust tests", "Rust doctests", "TypeScript typecheck", "TypeScript lint", "Hermetic TypeScript unit tests", "Minimal Python worker tests"],
     label
   );
   validateCheckout(jobSteps[0]!, `${label} checkout`);
@@ -934,15 +969,18 @@ function validateCorrectnessJob(job: UnknownRecord): void {
   if (linux.if !== "runner.os == 'Linux'") throw new Error(`${label} Linux dependency condition changed`);
   requireExactCommand(linux, "sudo apt-get update\nsudo apt-get install -y libxcb1-dev libxkbcommon-dev libxkbcommon-x11-dev", `${label} Linux dependencies`);
   validatePinnedToolchain(jobSteps, label);
+  validateRustCache(jobSteps[4]!, `${label} Rust cache step`);
+  validateNextestInstall(jobSteps[8]!, `${label} cargo-nextest install step`);
   const commands: readonly [number, string, string | undefined][] = [
-    [4, "bun install --frozen-lockfile", AGENT_BRIDGE_DIRECTORY],
-    [5, "cargo fmt --check --all", undefined],
-    [6, "cargo clippy --workspace --all-targets -- -D warnings", undefined],
-    [7, "cargo test --workspace", undefined],
-    [8, "bun run typecheck", AGENT_BRIDGE_DIRECTORY],
-    [9, "bun run lint", AGENT_BRIDGE_DIRECTORY],
-    [10, "bun run test", AGENT_BRIDGE_DIRECTORY],
-    [11, "bun run apps/agent-bridge/scripts/run-python-tests.ts", undefined],
+    [5, "bun install --frozen-lockfile", AGENT_BRIDGE_DIRECTORY],
+    [6, "cargo fmt --check --all", undefined],
+    [7, "cargo clippy --workspace --all-targets -- -D warnings", undefined],
+    [9, "cargo nextest run --workspace --no-fail-fast", undefined],
+    [10, "cargo test --workspace --doc", undefined],
+    [11, "bun run typecheck", AGENT_BRIDGE_DIRECTORY],
+    [12, "bun run lint", AGENT_BRIDGE_DIRECTORY],
+    [13, "bun run test", AGENT_BRIDGE_DIRECTORY],
+    [14, "bun run apps/agent-bridge/scripts/run-python-tests.ts", undefined],
   ];
   for (const [index, command, directory] of commands) {
     const step = jobSteps[index]!;
@@ -962,7 +1000,7 @@ function validatePackagedSmokeJob(job: UnknownRecord): void {
   rejectRunDefaults(job.defaults, `${label}.defaults`);
   rejectLeafContainer(job, label);
   requireExactKeys(job, ["name", "runs-on", "steps", "timeout-minutes"], label);
-  if (job.name !== "Packaged fake-provider integration and smoke" || job["runs-on"] !== "ubuntu-latest") {
+  if (job.name !== "Packaged fake-provider integration and smoke" || job["runs-on"] !== LINUX_RUNNER) {
     throw new Error(`${label} must retain packaged smoke identity`);
   }
   const jobSteps = steps(job, label);
@@ -1017,8 +1055,8 @@ function validateFoundationJob(job: UnknownRecord): void {
   if (job.name !== "Motion-graphics foundation parity") {
     throw new Error("jobs.foundation-parity.name must be Motion-graphics foundation parity");
   }
-  if (job["runs-on"] !== "ubuntu-latest") {
-    throw new Error("jobs.foundation-parity.runs-on must be ubuntu-latest");
+  if (job["runs-on"] !== LINUX_RUNNER) {
+    throw new Error(`jobs.foundation-parity.runs-on must be ${LINUX_RUNNER}`);
   }
   rejectIgnoredFailures(job, "jobs.foundation-parity");
   rejectInheritedEnvironment(job.env, "jobs.foundation-parity.env");
@@ -1176,7 +1214,7 @@ export function validateScheduledRulesScreen(source: string): void {
   requireExactKeys(jobs, ["full-rules-screen-parity"], "scheduled rules-screen jobs");
   const job = record(jobs["full-rules-screen-parity"], "scheduled rules-screen job");
   requireExactKeys(job, ["name", "runs-on", "timeout-minutes", "steps"], "scheduled rules-screen job");
-  if (job.name !== "Full 1920x1080 rules-screen parity" || job["runs-on"] !== "ubuntu-latest") {
+  if (job.name !== "Full 1920x1080 rules-screen parity" || job["runs-on"] !== LINUX_RUNNER) {
     throw new Error("scheduled rules-screen job must use reviewed identity and Linux runner");
   }
   requireTimeout(job, "scheduled rules-screen job", 240);
