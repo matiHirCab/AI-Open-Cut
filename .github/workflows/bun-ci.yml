@@ -13,7 +13,7 @@ on:
 jobs:
   openspec:
     name: OpenSpec validation
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 135
     outputs:
       policy_validated: ${{ steps.policy.outputs.validated }}
@@ -38,7 +38,7 @@ jobs:
 
   contract-parity:
     name: Contract parity
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 135
     steps:
       - uses: actions/checkout@v4
@@ -49,6 +49,10 @@ jobs:
         with:
           auto-install: true
           auto-setup: true
+      - name: Restore Rust build cache
+        uses: Swatinem/rust-cache@v2
+        with:
+          save-if: ${{ github.ref == 'refs/heads/main' }}
       - name: Install JavaScript dependencies
         working-directory: apps/agent-bridge
         run: bun install --frozen-lockfile
@@ -63,7 +67,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest, macos-latest]
+        os: [ubuntu-24.04, windows-latest, macos-latest]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -79,6 +83,10 @@ jobs:
         with:
           auto-install: true
           auto-setup: true
+      - name: Restore Rust build cache
+        uses: Swatinem/rust-cache@v2
+        with:
+          save-if: ${{ github.ref == 'refs/heads/main' }}
       - name: Install JavaScript dependencies
         working-directory: apps/agent-bridge
         run: bun install --frozen-lockfile
@@ -86,8 +94,14 @@ jobs:
         run: cargo fmt --check --all
       - name: Strict workspace Clippy
         run: cargo clippy --workspace --all-targets -- -D warnings
+      - name: Install cargo-nextest
+        uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-nextest@0.9.152
       - name: Rust tests
-        run: cargo test --workspace
+        run: cargo nextest run --workspace --no-fail-fast
+      - name: Rust doctests
+        run: cargo test --workspace --doc
       - name: TypeScript typecheck
         working-directory: apps/agent-bridge
         run: bun run typecheck
@@ -102,7 +116,7 @@ jobs:
 
   render-parity:
     name: Render parity
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 135
     steps:
       - uses: actions/checkout@v4
@@ -113,6 +127,10 @@ jobs:
         with:
           auto-install: true
           auto-setup: true
+      - name: Restore Rust build cache
+        uses: Swatinem/rust-cache@v2
+        with:
+          save-if: ${{ github.ref == 'refs/heads/main' }}
       - name: Install render bridge dependencies
         working-directory: apps/agent-bridge
         run: bun install --frozen-lockfile
@@ -126,7 +144,7 @@ jobs:
           OPENCUT_TEST_FONT_PATH: /usr/share/fonts/truetype/dejavu/DejaVuSans.ttf
         run: |
           mkdir -p "$(dirname "$OPENCUT_GOLDEN_REPORT_PATH")"
-          cargo test --release -p opencut-editor-core renderer::golden::native_golden_render_conformance -- --exact --nocapture
+          cargo test --release -p opencut-editor-core --lib renderer::golden::native_golden_render_conformance -- --exact --nocapture
           cargo test -p opencut-editor-core --lib renderer::golden::audio_bus_dsp::native_audio_bus_dsp_gain_balance_eq_overlap_compression_and_nested_master_conformance -- --exact --nocapture
           cargo test -p opencut-editor-core --lib renderer::golden::audio_bus_ducking::native_narration_bus_ducking_attack_release_routing_and_component_conformance -- --exact --nocapture
           cargo test -p opencut-editor-core --lib renderer::golden::audio_analysis::native_audio_analysis_original_pcm_statistics_loudness_warm_routes_components_and_resources -- --exact --nocapture
@@ -182,7 +200,7 @@ jobs:
 
   rules-screen-parity:
     name: Rules-screen parity (${{ matrix.resolution }})
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 135
     strategy:
       fail-fast: false
@@ -213,7 +231,7 @@ jobs:
 
   foundation-parity:
     name: Motion-graphics foundation parity
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
       actions: read
@@ -257,7 +275,7 @@ jobs:
 
   packaged-smoke:
     name: Packaged fake-provider integration and smoke
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 135
     steps:
       - uses: actions/checkout@v4
