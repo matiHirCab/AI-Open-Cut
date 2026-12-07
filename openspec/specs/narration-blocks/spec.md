@@ -3,9 +3,7 @@
 ## Purpose
 
 Plan bounded stable sentence blocks and publish complete approved narration through existing native audio, history and preview ownership.
-
 ## Requirements
-
 ### Requirement: Bounded deterministic narration planning
 Core SHALL plan at most32 ordered blocks from exact source text of at most32768 UTF8 bytes using pinned UAX29 sentence suggestions or explicit strictly increasing Unicode-scalar end boundaries covering the full source. Every nonblank display span MUST retain its exact original slice and paragraph ordinal, stable UUID, manifest UUID and immutable resolved profile identity/version/settings. Every block's original/display and resolved spoken text MUST fit4096 UTF8 bytes and min(4096, advertised provider maxTextCharacters) scalars before synthesis. Automatic overlong sentences MUST fail with actionable manual-boundary guidance; no truncation, estimated alignment or invented timestamps is permitted. Blank text, empty spans, invalid/duplicate boundaries, missing/stale profiles or invalid budgets SHALL fail with existing typed errors without project mutation.
 
@@ -69,7 +67,7 @@ Atomic publication SHALL reserve all distinct retained tokens before awaiting co
 - **THEN** the workflow reports uncertainty and retains bounded metadata for inspection without replaying inference or automatically republishing
 
 ### Requirement: Stable native ownership and explicit detachment
-Committed manifests SHALL have at most32 manifests and256 live blocks per project with globally unique block UUIDs, ordered nonoverlapping source spans, exact immutable profile/request/wording and existing correctly typed root item/asset/caption/cue references. Legacy operations that invalidate bindings MUST fail atomically. Explicit detach_narration_block SHALL remove only selected ownership metadata while preserving native content and every unrelated block byte/ID/order/provenance; removing the last block SHALL remove the empty manifest. Frozen audio track/reference/start/duration/sourceIn, owned caption text/timing and cue name/time MUST match native content; presentation-only changes preserving those snapshots SHALL remain valid. Native duplication SHALL create unowned content; splitting or moving owned intervals SHALL fail until explicit detach. Remaining spans MAY have gaps after explicit detachment, with order and exact wording preserved. No implicit resegmentation/profile propagation or duration-changing sentence repair SHALL occur.
+Committed manifests SHALL have at most32 manifests and256 live blocks per project with globally unique block UUIDs, ordered nonoverlapping source spans, exact immutable profile/request/wording and existing correctly typed root item/asset/caption/cue references. Legacy operations that invalidate bindings MUST fail atomically. Explicit detach_narration_block SHALL remove only selected ownership metadata while preserving native content and every unrelated block byte/ID/order/provenance; removing the last block SHALL remove the empty manifest. Frozen audio track/reference/start/duration/sourceIn, owned caption text/timing and cue name/time MUST match native content; presentation-only changes preserving those snapshots SHALL remain valid. Native duplication SHALL create unowned content; splitting or moving owned intervals SHALL fail until explicit detach. Remaining spans MAY have gaps after explicit detachment, with order and exact wording preserved. No implicit resegmentation/profile propagation SHALL occur. Duration-changing sentence repair SHALL occur only through the dedicated narration sentence repair transaction, which rebinds the selected block and moves only the owned items its accepted impact plan lists; every other invalidating edit still requires explicit detach.
 
 #### Scenario: Preserve identity through reopen and history
 - **WHEN** a multi-block narration is reopened, undone and redone after the profile library becomes unavailable
@@ -82,6 +80,10 @@ Committed manifests SHALL have at most32 manifests and256 live blocks per projec
 #### Scenario: Detach one block independently
 - **WHEN** a caller explicitly detaches one block and then uses a valid legacy edit on its native content
 - **THEN** only that ownership entry changes, unrelated blocks retain exact identity/provenance, and undo/redo/reopen preserve each committed generation
+
+#### Scenario: Repair is the only duration-changing owned edit
+- **WHEN** a caller changes an owned block's audio duration through a legacy edit, and separately through an acceptable sentence repair
+- **THEN** the legacy edit is rejected unchanged, and the repair commits with all bindings, spans and frozen snapshots valid
 
 ### Requirement: Governed additive source and headless contracts
 Additive typed planning, complete commit and detachment operations plus the bounded persistent source CLI SHALL agree with canonical narration-blocks-v1 fixtures and every governed Rust/TypeScript consumer. Existing MCP/provider catalogs and operations SHALL retain their meaning; no installed GUI readiness claim is implied. Malformed envelopes SHALL fail closed and source shutdown MUST await active cancellation/ownership cleanup.
@@ -100,3 +102,4 @@ Core and bridge SHALL enforce the exact serialized UTF8/count budgets in wire-pl
 #### Scenario: Reject envelope and retained-group overflow
 - **WHEN** any byte/count bound is exceeded, including large pronunciation/alignment metadata or a fifth live group
 - **THEN** typed nonpublishing failure preserves existing project/preview ownership without unbounded buffering, partial JSON output or silent truncation
+

@@ -17,6 +17,7 @@ import creatorTools from "../../../contracts/creator-mcp-tools-v1.json";
 import catalog from "../../../contracts/desktop-compositing-controls-v1.json";
 import durableProduction from "../../../contracts/durable-production-requests-v1.json";
 import masterNormalization from "../../../contracts/master-normalization-v1.json";
+import narrationRepair from "../../../contracts/narration-repair-v1.json";
 import soundCatalog from "../../../contracts/semantic-sound-events-v1.json";
 import solidGraphicSlots from "../../../contracts/solid-graphic-color-slots-v1.json";
 import {
@@ -101,6 +102,7 @@ it("fresh MCP compositing standalone and alias batches preserve full failures or
     const addedTools = [
       ...creatorTools.tools,
       ...durableProduction.toolNames,
+      ...narrationRepair.mcpTools,
       "narration_profile_apply",
       "narration_profile_create",
       "narration_profile_get",

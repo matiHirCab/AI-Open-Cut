@@ -3,9 +3,7 @@
 ## Purpose
 
 Define the durable project lifecycle, concurrency, history, and schema compatibility guarantees owned by the editor core.
-
 ## Requirements
-
 ### Requirement: Durable project lifecycle
 The editor core SHALL create projects with validated settings and stable identifiers, persist them beneath the configured project root, list persisted projects, and reopen their current state.
 
@@ -53,7 +51,6 @@ The editor core MUST recover a valid interrupted transaction deterministically u
 #### Scenario: Reject irrecoverable metadata
 - **WHEN** transaction recovery metadata has an unsupported version, invalid content, or a project identity inconsistent with its directory
 - **THEN** opening fails with `PROJECT_RECOVERY_FAILED` without guessing, defaulting history, or rewriting the live project documents
-
 
 #### Scenario: Overlap recovery with owned normalization cleanup
 - **WHEN** cancellation removes a listed unrelated render workspace before recovery would inspect its entry type
@@ -733,6 +730,7 @@ Every source-matched draft candidate MUST undergo the same source-version/curren
 #### Scenario: Recover all applicable interrupted boundaries
 - **WHEN** an injected staged/journal/rename/resource/hash/draft/geometry-only raster failure interrupts37 adoption or edits
 - **THEN** complete inventory snapshots prove atomic old/new valid generation or recoverable typed failure without resource loss or authoritative partial output
+
 ### Requirement: Atomic schema38 speech provenance adoption
 Core MUST migrate genuine schema37 and all earlier supported current states and retained undo/redo snapshots to38 through the existing project lock, staged complete-generation validation and crash-consistent journal. Absent alignment MUST remain absent; IDs, revisions, timestamps, resources, existing provenance and rendered behavior MUST remain unchanged. Raw speech generation sources below38 MUST reject alignment presence including null before defaults. Every retained generation MUST validate before publication; unknown future schemas MUST fail closed. Generated-speech commit/replacement SHALL stage legacy adoption and the mutation together through existing prepared generation/resource ownership; failed validation/reference/revision/resource admission MUST preserve authoritative current/history/draft/managed-file bytes. Lossless raw asset buffering SHALL retain duplicate member rejection while checking pre38 alignment presence before defaults. Existing historical guards and draft semantics SHALL remain. Repeated valid38 reads MUST not rewrite bytes.
 
@@ -751,6 +749,7 @@ Core MUST migrate genuine schema37 and all earlier supported current states and 
 #### Scenario: Reject failed generated-speech requests without publishing legacy adoption
 - **WHEN** a valid aligned commit/replacement on a genuine legacy project fails its target/revision/resource checks
 - **THEN** no migration, new asset/provenance or partial history is published and authoritative files/resources remain byte-identical through existing rollback ownership
+
 ### Requirement: Atomic schema39 audio bus adoption
 Opening a genuine supported schema1-through38 project SHALL atomically migrate current and every retained undo/redo generation to39 under the existing project lock and recoverable journal. Only schemaVersion and introduced default audioBuses SHALL change; optional explicit track routes MUST remain absent and every ID/revision/timestamp, asset/provenance/font/marker, item/role/ducking, resource and historical guard MUST remain exact. Pre39 raw project audioBuses presence and actual root/component track audioBusId presence, including null, MUST fail before defaults; dynamic user values with coincidentally named keys MUST remain valid. Schema39 MUST require explicit non-null complete audioBuses and validate every retained route/model before any publication. Future schemas MUST fail closed without rewriting. Failed routing requests against legacy sources MUST not publish migration; interrupted committed migration MUST recover one complete generation with existing PERSISTENCE_RECOVERY_PENDING behavior and no partial files/resources. Repeated valid39 reopen MUST not rewrite bytes.
 
@@ -773,6 +772,7 @@ Opening a genuine supported schema1-through38 project SHALL atomically migrate c
 #### Scenario: Reject failed routing without publishing adoption
 - **WHEN** a stale/invalid/missing-reference/locked routing mutation targets genuine legacy files
 - **THEN** no migration or route escapes the failed request and authoritative current/history/draft/managed bytes remain unchanged
+
 ### Requirement: Atomic schema40 sound-library adoption
 Opening genuine supported schema1..39 current and retained undo/redo generations SHALL atomically adopt schema40 under the existing project lock/recoverable journal, adding only an empty soundDefinitions registry while preserving every established migration rule, bus/track route, asset/provenance/font/marker, ID/revision/timestamp, role/ducking/item and resource. Actual pre40 top-level soundDefinitions presence, including null, MUST fail before defaults; dynamically named slot/user values outside that model field MUST remain valid. Schema40 MUST require a present nonnull array and validate every current/retained registry before publication. Unknown future versions MUST fail closed without rewriting. Interrupted committed migration SHALL recover one complete generation under existing PERSISTENCE_RECOVERY_PENDING rules; failed registration SHALL not publish adoption or speculative resources. Valid40 reopen MUST not rewrite bytes.
 
@@ -895,3 +895,15 @@ Current schema48 artwork/narration projects and supported main47 generations SHA
 #### Scenario: Preserve both approved canonical inventories
 - **WHEN** combined artwork/durable catalogs and smoke/parity consumers are checked, including removed/duplicated additions, narrowed required consumers and unrelated drift
 - **THEN** valid catalogs recover exact independent predecessors while every malformed inventory fails under unchanged required gates without changed historical pins or numeric oracles
+
+### Requirement: Atomic schema49 narration repair record adoption
+Project schema 49 SHALL allow an optional bounded `repair` record on each stored narration block, holding the timing policy, fit action, previous display text and previous asset ID. Supported schema 1..48 current state and retained undo/redo generations SHALL deterministically migrate with no repair records under the existing locked recoverable migration, preserving every other byte of meaning. EditDraft v2 envelopes SHALL keep their existing version and shape; the repair transaction SHALL NOT become a draft or batch EditOperation. A repair record on an older schema, a malformed record, a record whose previous asset is not retained by any generation, or an unknown future schema MUST fail closed before authoritative publication.
+
+#### Scenario: Migrate schema48 generations
+- **WHEN** schema 48 or older current, undo and redo generations are opened or edited
+- **THEN** they adopt schema 49 with no repair records and all narration manifests, media and history behave exactly as before
+
+#### Scenario: Reject forged or future repair metadata
+- **WHEN** a repair record appears on schema 48 or older, is malformed or oversized, or the project declares a future schema
+- **THEN** the whole open or edit fails without rewriting project, history, draft or media
+

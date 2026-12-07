@@ -291,6 +291,7 @@ impl EditorCore {
                             caption_refs: vec![],
                             cue_refs: vec![],
                         },
+                        repair: None,
                     });
                     start = safe_add(start, generated.duration_ms)?;
                 }

@@ -47,7 +47,7 @@ it("rejects missing duplicate or malformed owned schema and operation additions"
         "artworkDerivation"
       ),
     (value: typeof mcp) => {
-      value.toolDefinitions.editor_get_status.outputSchema.properties.projectSchemaVersion.const = 49;
+      value.toolDefinitions.editor_get_status.outputSchema.properties.projectSchemaVersion.const = 50;
     },
     (value: typeof mcp) => {
       value.$defs.ProjectPropertiesAssetsItemsProperties.artworkDerivation.properties.sourceWidth.maximum = 511;

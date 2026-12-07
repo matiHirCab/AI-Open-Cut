@@ -30,6 +30,17 @@ fn migrate_project(project: &mut Project) -> Result<bool, CoreError> {
             "narration manifests require schema47",
         ));
     }
+    if project.schema_version < 49
+        && project
+            .narration_manifests
+            .iter()
+            .any(|m| m.blocks.iter().any(|b| b.repair.is_some()))
+    {
+        return Err(CoreError::new(
+            ErrorCode::InvalidArgument,
+            "narration repair records require schema 49",
+        ));
+    }
     project.validate_graphic_slot_schema()?;
     if project.schema_version <= PROJECT_SCHEMA_VERSION {
         project.validate_audio_bus_model()?;
@@ -413,7 +424,7 @@ fn migrate_project(project: &mut Project) -> Result<bool, CoreError> {
             project.schema_version = PROJECT_SCHEMA_VERSION;
             Ok(true)
         }
-        9..=47 => {
+        9..=48 => {
             validate_source_component_transforms(project)?;
             project.schema_version = PROJECT_SCHEMA_VERSION;
             Ok(true)

@@ -1762,6 +1762,36 @@
                       "minimum": 0,
                       "type": "integer"
                     },
+                    "repair": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "fitAction": {
+                          "enum": [
+                            "use_following_gap"
+                          ],
+                          "type": "string"
+                        },
+                        "previousAssetId": {
+                          "type": "string"
+                        },
+                        "previousDisplayText": {
+                          "type": "string"
+                        },
+                        "timingPolicy": {
+                          "enum": [
+                            "keep_timing",
+                            "ripple_owned_sequence"
+                          ],
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "previousAssetId",
+                        "previousDisplayText",
+                        "timingPolicy"
+                      ],
+                      "type": "object"
+                    },
                     "request": {
                       "additionalProperties": false,
                       "properties": {

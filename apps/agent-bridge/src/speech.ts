@@ -533,6 +533,47 @@ export class SpeechApplicationService {
     }
   }
 
+  /**
+   * Lease one retained narration preview for read-only planning or review,
+   * then restore its original retention. Never consumes the token.
+   */
+  async inspectNarrationPreview<T>(
+    token: string,
+    read: (artifact: {
+      token: string;
+      generated: SynthesizedSpeech;
+      origin: z.infer<typeof generatedAssetOriginSchema>;
+    }) => Promise<T>
+  ): Promise<T> {
+    this.#assertOpen();
+    if (this.#narrationHeld.has(token)) {
+      throw new BridgeError(
+        "VALIDATION_FAILED",
+        "Narration preview is in use or awaiting reconciliation"
+      );
+    }
+    const retained = this.#artifact(token);
+    this.#narrationHeld.set(token, "leased");
+    clearTimeout(retained.timer);
+    const work = (async () => {
+      try {
+        return await read({
+          generated: structuredClone(retained.generated),
+          origin: this.#origin(structuredClone(retained.generated)),
+          token,
+        });
+      } finally {
+        await this.#releaseNarration([token], false);
+      }
+    })();
+    this.#narrationActive.add(work);
+    try {
+      return await work;
+    } finally {
+      this.#narrationActive.delete(work);
+    }
+  }
+
   async acknowledgeNarrationPreviews(tokens: readonly string[]) {
     if (
       tokens.some((token) => this.#narrationHeld.get(token) !== "quarantined")

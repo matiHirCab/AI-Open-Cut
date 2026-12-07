@@ -2,11 +2,16 @@ mod artwork;
 mod channel_style_packs;
 mod narration_blocks;
 mod narration_profiles;
+mod narration_repair;
 pub use channel_style_packs::{
     ChannelAppliedCaptionRole, ChannelAppliedComponent, ChannelCaptureResult,
     ChannelPackApplyResult, ChannelPackList,
 };
 pub use narration_blocks::CommitNarrationBlocksResult;
+pub use narration_repair::{
+    CommitNarrationRepairResult, DEFAULT_NARRATION_REPAIR_CONTEXT_MS,
+    MAX_NARRATION_REPAIR_CONTEXT_MS, NarrationRepairCandidate, narration_repair_review_range,
+};
 use std::{
     collections::BTreeMap,
     path::{Path, PathBuf},

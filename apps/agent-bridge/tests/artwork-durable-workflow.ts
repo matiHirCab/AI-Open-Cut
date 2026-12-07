@@ -259,7 +259,7 @@ export async function verifyArtworkDurableWorkflow(base: Parameters) {
       writeResultSchema
     );
     const before = await read();
-    expect(before.project.schemaVersion).toBe(48);
+    expect(before.project.schemaVersion).toBe(49);
     expect(before.project.narrationManifests).toEqual([committed.manifest]);
     expect(
       before.project.assets.find((value) => value.id === assetId)

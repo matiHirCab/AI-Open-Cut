@@ -294,7 +294,7 @@ fn schema46_current_and_history_migrate_idempotently_and_future_or_premature_are
         serde_json::to_vec_pretty(&history).unwrap(),
     )
     .unwrap();
-    assert_eq!(core.get_project(&id).unwrap().schema_version, 48);
+    assert_eq!(core.get_project(&id).unwrap().schema_version, 49);
     let first = fs::read(dir.join("project.json")).unwrap();
     let history_first = fs::read(dir.join("history.json")).unwrap();
     core.get_project(&id).unwrap();
@@ -305,7 +305,7 @@ fn schema46_current_and_history_migrate_idempotently_and_future_or_premature_are
             .unwrap()
             .contains("artworkDerivation")
     );
-    for (version, field) in [(49, false), (47, true), (46, true)] {
+    for (version, field) in [(50, false), (47, true), (46, true)] {
         let mut raw: Value = serde_json::from_slice(&first).unwrap();
         raw["schemaVersion"] = json!(version);
         if field {

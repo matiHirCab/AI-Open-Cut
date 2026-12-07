@@ -57,7 +57,7 @@ pub(crate) fn paragraph(prefix: &str) -> usize {
     index
 }
 
-fn text(value: &str, max_chars: usize) -> Result<(), CoreError> {
+pub(crate) fn text(value: &str, max_chars: usize) -> Result<(), CoreError> {
     if value.trim().is_empty()
         || value.len() > MAX_NARRATION_TEXT_BYTES
         || value.chars().count() > max_chars
@@ -223,6 +223,21 @@ pub(crate) fn validate_project(project: &Project) -> Result<(), CoreError> {
                 },
                 manifest.max_text_characters,
             )?;
+            if let Some(repair) = &block.repair {
+                if project.schema_version < 49 {
+                    return Err(invalid("narration repair records require schema 49"));
+                }
+                native_id(&repair.previous_asset_id)?;
+                if repair.previous_display_text.len() > MAX_NARRATION_TEXT_BYTES
+                    || repair.previous_asset_id == block.binding.asset_id
+                    || (repair.fit_action.is_some()
+                        && repair.timing_policy != NarrationRepairTimingPolicy::KeepTiming)
+                {
+                    return Err(invalid(
+                        "narration repair record is inconsistent with its block",
+                    ));
+                }
+            }
             let binding = &block.binding;
             for id in [&binding.track_id, &binding.item_id, &binding.asset_id] {
                 native_id(id)?;
