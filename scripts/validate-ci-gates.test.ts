@@ -820,7 +820,7 @@ describe("CI parity gate policy", () => {
         "      - name: Validate Linux render baseline schema\n",
         "      - name: Removed render validation step\n"
       ),
-      "render-parity.steps[6] must be",
+      "render-parity.steps[7] must be",
     ],
     [
       "replaced contract install step",
@@ -829,12 +829,12 @@ describe("CI parity gate policy", () => {
         "      - name: Install JavaScript dependencies\n",
         "      - name: Alternate dependency installation\n"
       ),
-      "contract-parity.steps[3] must be",
+      "contract-parity.steps[4] must be",
     ],
     [
       "reordered render steps",
       moveUploadBeforeValidation(workflow),
-      "render-parity.steps[6] must be",
+      "render-parity.steps[7] must be",
     ],
   ] as const) {
     it(`rejects a ${description}`, () => {
@@ -1643,10 +1643,11 @@ describe("CI parity gate policy", () => {
   });
 
   const goldenCommand =
-    "cargo test --release -p opencut-editor-core renderer::golden::native_golden_render_conformance -- --exact --nocapture";
+    "cargo test --release -p opencut-editor-core --lib renderer::golden::native_golden_render_conformance -- --exact --nocapture";
   for (const [label, replacement] of [
     ["missing", ""],
     ["debug profile", goldenCommand.replace(" --release", "")],
+    ["all-target", goldenCommand.replace(" --lib", "")],
     ["hidden successful output", goldenCommand.replace(" --nocapture", "")],
     ["neutralized failure", `${goldenCommand} || true`],
   ] as const) {
@@ -1731,7 +1732,7 @@ describe("CI parity gate policy", () => {
 
   it("rejects report upload before strict validation", () => {
     expect(() => validateCiGates(moveUploadBeforeValidation(workflow))).toThrow(
-      "render-parity.steps[6] must be"
+      "render-parity.steps[7] must be"
     );
   });
 
@@ -2405,4 +2406,54 @@ describe("narration block mandatory consumers", () => {
       });
     }
   }
+});
+
+describe("pinned runner, Rust cache and parallel Rust test policy", () => {
+  it("accepts the checked-in workflow with pinned Linux runners, cache and nextest", () => {
+    expect(() => validateCiGates(workflow)).not.toThrow();
+    expect(() => validateScheduledRulesScreen(scheduledWorkflow)).not.toThrow();
+  });
+
+  for (const [label, needle, replacement, message] of [
+    ["floating Linux runner on a protected job", "    name: Render parity\n    runs-on: ubuntu-24.04", "    name: Render parity\n    runs-on: ubuntu-latest", "jobs.render-parity.runs-on must be ubuntu-24.04"],
+    ["floating Linux correctness runner", "os: [ubuntu-24.04, windows-latest, macos-latest]", "os: [ubuntu-latest, windows-latest, macos-latest]", "jobs.correctness.strategy.matrix.os"],
+    ["Rust cache that saves from pull requests", "    name: Contract parity\n    runs-on: ubuntu-24.04\n    timeout-minutes: 135\n    steps:\n      - uses: actions/checkout@v4\n      - name: Install desktop native dependencies\n        run: sudo apt-get update && sudo apt-get install -y libxcb1-dev libxkbcommon-dev libxkbcommon-x11-dev\n      - name: Setup pinned toolchain\n        uses: moonrepo/setup-toolchain@v0\n        with:\n          auto-install: true\n          auto-setup: true\n      - name: Restore Rust build cache\n        uses: Swatinem/rust-cache@v2\n        with:\n          save-if: ${{ github.ref == 'refs/heads/main' }}", "    name: Contract parity\n    runs-on: ubuntu-24.04\n    timeout-minutes: 135\n    steps:\n      - uses: actions/checkout@v4\n      - name: Install desktop native dependencies\n        run: sudo apt-get update && sudo apt-get install -y libxcb1-dev libxkbcommon-dev libxkbcommon-x11-dev\n      - name: Setup pinned toolchain\n        uses: moonrepo/setup-toolchain@v0\n        with:\n          auto-install: true\n          auto-setup: true\n      - name: Restore Rust build cache\n        uses: Swatinem/rust-cache@v2\n        with:\n          save-if: true", "contract-parity Rust cache step must save only from the default branch"],
+    ["unpinned nextest installer", "tool: cargo-nextest@0.9.152", "tool: cargo-nextest", "must install exactly cargo-nextest@0.9.152"],
+    ["fail-fast nextest run", "cargo nextest run --workspace --no-fail-fast", "cargo nextest run --workspace", "jobs.correctness.steps[9]"],
+    ["serial workspace test command", "cargo nextest run --workspace --no-fail-fast", "cargo test --workspace", "jobs.correctness.steps[9]"],
+    ["masked nextest failure", "cargo nextest run --workspace --no-fail-fast", "cargo nextest run --workspace --no-fail-fast || true", "jobs.correctness.steps[9]"],
+    ["missing doctests", "      - name: Rust doctests\n        run: cargo test --workspace --doc\n", "", "jobs.correctness must contain exactly its approved step sequence"],
+  ] as const) {
+    it(`rejects a ${label}`, () => {
+      expect(() => validateCiGates(replaceRequired(workflow, needle, replacement))).toThrow(message);
+    });
+  }
+
+  it("rejects a conditional Rust cache that could hide cache configuration", () => {
+    expect(() =>
+      validateCiGates(addStepProperty(workflow, "Restore Rust build cache", "if: always()"))
+    ).toThrow("Rust cache step must use the unconditional pinned Rust cache action");
+  });
+
+  it("rejects a floating weekly rules-screen runner", () => {
+    expect(() =>
+      validateScheduledRulesScreen(replaceRequired(scheduledWorkflow, "runs-on: ubuntu-24.04", "runs-on: ubuntu-latest"))
+    ).toThrow("scheduled rules-screen job must use reviewed identity and Linux runner");
+  });
+});
+
+describe("pinned Rust toolchain resolution", () => {
+  it("selects the .prototools Rust version with Clippy and rustfmt for every cargo invocation", () => {
+    const toolchain = Bun.TOML.parse(
+      readFileSync(resolve(import.meta.dir, "..", "rust-toolchain.toml"), "utf8")
+    ) as { toolchain?: Record<string, unknown> };
+    const pinned = /^rust\s*=\s*"([^"]+)"$/m.exec(protoConfig)?.[1];
+    expect(pinned).toBeDefined();
+    expect(Object.keys(toolchain)).toEqual(["toolchain"]);
+    expect(toolchain.toolchain).toEqual({
+      channel: pinned,
+      components: ["clippy", "rustfmt"],
+      profile: "minimal",
+    });
+  });
 });
