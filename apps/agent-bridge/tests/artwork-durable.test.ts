@@ -28,7 +28,7 @@ it("rejects missing duplicate narrowed and unrelated integration additions", () 
         "artworkDerivation"
       ),
     (value: typeof original) => {
-      value.toolDefinitions.editor_get_status.outputSchema.properties.projectSchemaVersion.const = 49;
+      value.toolDefinitions.editor_get_status.outputSchema.properties.projectSchemaVersion.const = 50;
     },
     (value: typeof original) => {
       value.$defs.ProjectPropertiesAssetsItemsProperties.artworkDerivation.properties.sourceWidth.maximum = 511;

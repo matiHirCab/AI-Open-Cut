@@ -95,6 +95,42 @@ pub struct NarrationStoredBlock {
     pub spoken_segments: Vec<String>,
     pub spoken_text: String,
     pub binding: NarrationBinding,
+    #[serde(
+        default,
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "present"
+    )]
+    pub repair: Option<NarrationRepairRecord>,
+}
+
+/// How a sentence repair places replacement audio relative to the original slot.
+#[derive(Clone, Copy, Debug, Deserialize, Serialize, PartialEq, Eq)]
+#[serde(rename_all = "snake_case")]
+pub enum NarrationRepairTimingPolicy {
+    KeepTiming,
+    RippleOwnedSequence,
+}
+
+/// Explicit user-selected fit action for keep-timing overflow.
+#[derive(Clone, Copy, Debug, Deserialize, Serialize, PartialEq, Eq)]
+#[serde(rename_all = "snake_case")]
+pub enum NarrationRepairFitAction {
+    UseFollowingGap,
+}
+
+/// Persisted record of the latest accepted repair of one block (schema 49).
+#[derive(Clone, Debug, Deserialize, Serialize, PartialEq, Eq)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct NarrationRepairRecord {
+    pub timing_policy: NarrationRepairTimingPolicy,
+    #[serde(
+        default,
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "present"
+    )]
+    pub fit_action: Option<NarrationRepairFitAction>,
+    pub previous_display_text: String,
+    pub previous_asset_id: String,
 }
 
 #[derive(Clone, Debug, Deserialize, Serialize, PartialEq)]
@@ -160,4 +196,105 @@ fn present<'de, D: serde::Deserializer<'de>, T: Deserialize<'de>>(
     deserializer: D,
 ) -> Result<Option<T>, D::Error> {
     T::deserialize(deserializer).map(Some)
+}
+
+/// Untrusted request to plan, preview or commit one block repair.
+#[derive(Clone, Debug, Deserialize, Serialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct NarrationRepairInput {
+    pub project_id: String,
+    pub expected_revision: u64,
+    pub manifest_id: String,
+    pub block_id: String,
+    pub timing_policy: NarrationRepairTimingPolicy,
+    #[serde(
+        default,
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "present"
+    )]
+    pub fit_action: Option<NarrationRepairFitAction>,
+    pub replacement: NarrationGeneratedBlock,
+}
+
+#[derive(Clone, Debug, Deserialize, Serialize, PartialEq, Eq)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct NarrationRepairSourceSpan {
+    pub start_scalar: usize,
+    pub previous_end_scalar: usize,
+    pub end_scalar: usize,
+}
+
+#[derive(Clone, Debug, Deserialize, Serialize, PartialEq, Eq)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct NarrationRepairMove {
+    pub block_id: String,
+    pub item_id: String,
+    pub from_start_ms: u64,
+    pub to_start_ms: u64,
+}
+
+#[derive(Clone, Copy, Debug, Deserialize, Serialize, PartialEq, Eq)]
+#[serde(rename_all = "snake_case")]
+pub enum NarrationRepairCollisionKind {
+    Overlap,
+    LockedTrack,
+    BeforeZero,
+}
+
+#[derive(Clone, Debug, Deserialize, Serialize, PartialEq, Eq)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct NarrationRepairCollision {
+    pub kind: NarrationRepairCollisionKind,
+    pub track_id: String,
+    #[serde(
+        default,
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "present"
+    )]
+    pub item_id: Option<String>,
+    #[serde(
+        default,
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "present"
+    )]
+    pub blocking_item_id: Option<String>,
+}
+
+/// Deterministic explanation of what accepting a repair changes. Core
+/// recomputes it from authoritative state at commit; callers never supply it.
+#[derive(Clone, Debug, Deserialize, Serialize, PartialEq, Eq)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct NarrationRepairPlan {
+    pub expected_revision: u64,
+    pub manifest_id: String,
+    pub block_id: String,
+    pub timing_policy: NarrationRepairTimingPolicy,
+    #[serde(
+        default,
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "present"
+    )]
+    pub fit_action: Option<NarrationRepairFitAction>,
+    pub track_id: String,
+    pub item_id: String,
+    pub previous_asset_id: String,
+    pub previous_display_text: String,
+    pub display_text: String,
+    pub source_span: NarrationRepairSourceSpan,
+    pub start_ms: u64,
+    pub previous_duration_ms: u64,
+    pub duration_ms: u64,
+    pub overflow_ms: u64,
+    pub underflow_ms: u64,
+    pub moved_blocks: Vec<NarrationRepairMove>,
+    pub moved_caption_ids: Vec<String>,
+    pub moved_cue_ids: Vec<String>,
+    pub removed_caption_ids: Vec<String>,
+    pub removed_cue_ids: Vec<String>,
+    pub created_caption_count: usize,
+    pub created_cue_count: usize,
+    pub collisions: Vec<NarrationRepairCollision>,
+    pub affected_start_ms: u64,
+    pub affected_end_ms: u64,
+    pub acceptable: bool,
 }

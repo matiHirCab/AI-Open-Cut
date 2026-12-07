@@ -12,6 +12,7 @@ import {
 } from "./server/context";
 import { registerDraftTools } from "./server/drafts";
 import { registerJobTools } from "./server/jobs";
+import { registerNarrationRepairTools } from "./server/narration-repair";
 import { registerProductionRequestTools } from "./server/production-requests";
 import { registerProjectTools } from "./server/projects";
 import { registerRenderTools } from "./server/render";
@@ -64,6 +65,7 @@ export const registerBridgeCapabilities = (
   registerJobTools(server, dependencies);
   registerDraftTools(server, dependencies);
   registerTranscriptionTools(server, dependencies);
+  registerNarrationRepairTools(server, dependencies);
   registerContextResources(server, dependencies);
   registerWorkflowPrompts(server);
 };

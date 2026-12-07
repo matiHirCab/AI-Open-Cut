@@ -22,6 +22,7 @@ import durableProduction from "../../../contracts/durable-production-requests-v1
 import catalog from "../../../contracts/masked-hero-reveal-v1.json";
 import masterNormalization from "../../../contracts/master-normalization-v1.json";
 import mcpSurface from "../../../contracts/mcp-surface-v1.json";
+import narrationRepair from "../../../contracts/narration-repair-v1.json";
 import soundCatalog from "../../../contracts/semantic-sound-events-v1.json";
 import solidGraphicSlots from "../../../contracts/solid-graphic-color-slots-v1.json";
 import {
@@ -299,7 +300,7 @@ fn main(){let args:Vec<_>=std::env::args_os().skip(1).collect();for argument in 
       expect(status.subsystems.rendering.ready).toBe(true);
       const { tools } = await client.request({ method: "tools/list" });
       expect(tools.map((tool) => tool.name).sort()).toEqual(
-        [...mcpSurface.tools].sort()
+        [...mcpSurface.tools, ...narrationRepair.mcpTools].sort()
       );
       const narrationProfileTools = [
         "narration_profile_apply",
@@ -326,6 +327,7 @@ fn main(){let args:Vec<_>=std::env::args_os().skip(1).collect();for argument in 
         audioBusDucking.operation,
         masterNormalization.tool,
         audioAnalysis.tool,
+        ...narrationRepair.mcpTools,
       ];
       expect(
         tools.filter((tool) => !addedTools.includes(tool.name))

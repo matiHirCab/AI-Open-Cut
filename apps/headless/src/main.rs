@@ -47,6 +47,23 @@ enum Request {
     CommitNarrationBlocks {
         input: opencut_editor_core::CommitNarrationBlocksInput,
     },
+    NarrationRepairPlan {
+        input: opencut_editor_core::NarrationRepairInput,
+    },
+    NarrationRepairPreview {
+        input: opencut_editor_core::NarrationRepairInput,
+        #[serde(default)]
+        context_before_ms: Option<u64>,
+        #[serde(default)]
+        context_after_ms: Option<u64>,
+        #[serde(default)]
+        resolution: PreviewResolution,
+        fps: Option<u32>,
+        include_audio: Option<bool>,
+    },
+    CommitNarrationRepair {
+        input: opencut_editor_core::NarrationRepairInput,
+    },
     DetachNarrationBlock {
         project_id: String,
         expected_revision: u64,
@@ -459,6 +476,73 @@ fn dispatch(
                 };
             }
             sink.value(core.commit_narration_blocks(input)?)
+        }
+        Request::NarrationRepairPlan { mut input } => {
+            let path = core.validate_narration_repair_input(&input)?;
+            probe_repair_media(renderer, &path, &mut input.replacement)?;
+            sink.value(core.plan_narration_repair(&input)?)
+        }
+        Request::NarrationRepairPreview {
+            mut input,
+            context_before_ms,
+            context_after_ms,
+            resolution,
+            fps,
+            include_audio,
+        } => {
+            let path = core.validate_narration_repair_input(&input)?;
+            probe_repair_media(renderer, &path, &mut input.replacement)?;
+            let project_dir = core.paths().project_dir(&input.project_id)?;
+            let staged = format!(
+                "previews/repair-{}-{}.wav",
+                input.block_id,
+                std::time::SystemTime::now()
+                    .duration_since(std::time::UNIX_EPOCH)
+                    .map_or(0, |d| d.as_nanos())
+            );
+            let candidate = core.narration_repair_candidate(
+                &input,
+                &staged,
+                context_before_ms
+                    .unwrap_or(opencut_editor_core::DEFAULT_NARRATION_REPAIR_CONTEXT_MS),
+                context_after_ms
+                    .unwrap_or(opencut_editor_core::DEFAULT_NARRATION_REPAIR_CONTEXT_MS),
+            )?;
+            let staged_path = project_dir.join(&staged);
+            std::fs::copy(&path, &staged_path).map_err(|_| {
+                CoreError::new(
+                    opencut_editor_core::ErrorCode::InternalError,
+                    "could not stage narration repair preview media",
+                )
+            })?;
+            let rendered = renderer.render_review_range(
+                &candidate.project,
+                &project_dir,
+                PreviewReviewOptions {
+                    start_ms: candidate.start_ms,
+                    end_ms: candidate.end_ms,
+                    resolution,
+                    fps,
+                    include_audio,
+                },
+                |progress| {
+                    let _ = sink.event(Event::<serde_json::Value>::Progress {
+                        progress: progress.progress,
+                    });
+                },
+            );
+            let _ = std::fs::remove_file(&staged_path);
+            sink.value(serde_json::json!({
+                "plan": candidate.plan,
+                "startMs": candidate.start_ms,
+                "endMs": candidate.end_ms,
+                "artifact": rendered?,
+            }))
+        }
+        Request::CommitNarrationRepair { mut input } => {
+            let path = core.validate_narration_repair_input(&input)?;
+            probe_repair_media(renderer, &path, &mut input.replacement)?;
+            sink.value(core.commit_narration_repair(input)?)
         }
         Request::DetachNarrationBlock {
             project_id,
@@ -940,6 +1024,35 @@ fn dispatch(
             })
         }
     }
+}
+
+/// Transport probe of actual generated repair audio, mirroring block commit.
+fn probe_repair_media(
+    renderer: &Renderer,
+    path: &std::path::Path,
+    replacement: &mut opencut_editor_core::NarrationGeneratedBlock,
+) -> Result<(), CoreError> {
+    let probe = renderer.probe(path)?;
+    if !probe.has_audio || probe.duration_ms != Some(replacement.duration_ms) {
+        return Err(CoreError::new(
+            opencut_editor_core::ErrorCode::ValidationFailed,
+            "narration duration/audio must match actual probed generated media",
+        ));
+    }
+    replacement.path = path.to_path_buf();
+    replacement.probe = MediaProbeFacts {
+        duration_ms: probe.duration_ms,
+        has_audio: probe.has_audio,
+        has_video: probe.has_video,
+        format_name: probe.format_name,
+        video_codec: probe.video_codec,
+        video_width: probe.video_width,
+        video_height: probe.video_height,
+        audio_codec: probe.audio_codec,
+        audio_channels: probe.audio_channels,
+        audio_sample_rate_hz: probe.audio_sample_rate_hz,
+    };
+    Ok(())
 }
 
 fn configured_services() -> Result<(EditorCore, Renderer), CoreError> {

@@ -13,6 +13,7 @@ import {
   registerWorkflowPrompts,
 } from "../src/server/context";
 import type { ServerDependencies } from "../src/server/shared";
+import { restoreNarrationRepairRaw } from "./fixtures/narration-repair-projection";
 import {
   hasRevealComparisonAddition,
   REVEAL_COMPARISON_OWNERSHIP,
@@ -131,7 +132,9 @@ it("R1 the only catalog changes are one resource and one ownership category", ()
       new URL(`../../../${path}`, import.meta.url),
       "utf8"
     );
-    for (const input of [raw, JSON.stringify(JSON.parse(raw))]) {
+    // #210 narration repair landed after #212; strip it first.
+    for (const current of [raw, JSON.stringify(JSON.parse(raw))]) {
+      const input = restoreNarrationRepairRaw(current);
       const restored = restoreRevealComparisonRaw(input);
       expect(hasRevealComparisonAddition(JSON.parse(restored))).toBe(false);
       expect(restoreRevealComparisonRaw(restored)).toBe(restored);

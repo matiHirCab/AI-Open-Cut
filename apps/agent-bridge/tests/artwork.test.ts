@@ -103,7 +103,7 @@ it("rejects missing changed or narrowed artwork schema additions without erasing
       value.$defs.ProjectPropertiesAssetsItemsProperties.artworkDerivation.properties.sourceWidth.maximum = 511;
     },
     (value: typeof MCP) => {
-      value.toolDefinitions.editor_get_status.outputSchema.properties.projectSchemaVersion.const = 49;
+      value.toolDefinitions.editor_get_status.outputSchema.properties.projectSchemaVersion.const = 50;
     },
   ]) {
     const value = structuredClone(MCP);

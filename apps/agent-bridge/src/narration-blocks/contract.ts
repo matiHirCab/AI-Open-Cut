@@ -55,8 +55,17 @@ export const createNarrationModelSchemas = <
     startMs: integer,
     trackId: z.string(),
   });
+  const timingPolicy = z.enum(["keep_timing", "ripple_owned_sequence"]);
+  const fitAction = z.enum(["use_following_gap"]);
+  const repair = z.strictObject({
+    fitAction: fitAction.optional(),
+    previousAssetId: z.string(),
+    previousDisplayText: z.string(),
+    timingPolicy,
+  });
   const stored = planned.extend({
     binding,
+    repair: repair.optional(),
     spokenSegments: z.array(z.string()),
     spokenText: z.string(),
   });
@@ -70,5 +79,16 @@ export const createNarrationModelSchemas = <
       .optional(),
     markerPolicy,
   });
-  return { binding, manifest, plan, planInput, planned, prepared, stored };
+  return {
+    binding,
+    fitAction,
+    manifest,
+    plan,
+    planInput,
+    planned,
+    prepared,
+    repair,
+    stored,
+    timingPolicy,
+  };
 };

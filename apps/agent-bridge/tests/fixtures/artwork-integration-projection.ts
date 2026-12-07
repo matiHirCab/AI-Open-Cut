@@ -3,6 +3,10 @@ import contract from "../../../../contracts/artwork-preparation-v1.json";
 import historical from "./artwork-additions.json";
 import { removeArtworkAdditions } from "./artwork-projection";
 import {
+  removeNarrationRepairIntegration,
+  restoreNarrationRepairRaw,
+} from "./narration-repair-projection";
+import {
   removeRevealComparisonAddition,
   restoreRevealComparisonRaw,
 } from "./reveal-comparison-projection";
@@ -45,8 +49,12 @@ export const removeArtworkIntegration = <T>(source: T, copy = true): T => {
   if (!source || typeof source !== "object") {
     return source;
   }
+  // Later additions are removed outermost first: #210 repair, then #212.
   let result = removeRevealComparisonAddition(
-    (copy ? structuredClone(source) : source) as Document
+    removeNarrationRepairIntegration(
+      copy ? structuredClone(source) : source,
+      false
+    ) as Document
   );
   if (result.projectSchemaVersion === 48) {
     result.projectSchemaVersion = 47;
@@ -89,7 +97,7 @@ export const removeArtworkIntegration = <T>(source: T, copy = true): T => {
 };
 
 export const restoreArtworkIntegrationRaw = (current: string): string => {
-  const input = restoreRevealComparisonRaw(current);
+  const input = restoreRevealComparisonRaw(restoreNarrationRepairRaw(current));
   const source = JSON.parse(input) as Document;
   const result = removeArtworkIntegration(source);
   if (JSON.stringify(source) === JSON.stringify(result)) {

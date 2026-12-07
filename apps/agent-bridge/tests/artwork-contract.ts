@@ -130,7 +130,7 @@ export const verifyArtworkContract = () => {
     ).toBe(false);
   }
   expect(contract.version).toBe(1);
-  expect(contract.projectSchemaVersion).toBe(48);
+  expect(contract.projectSchemaVersion).toBe(49);
   expect(contract.limits).toEqual(ARTWORK_LIMITS);
   const parameters = artworkParametersSchema.parse(contract.parameters);
   const manifest = artworkManifestSchema.parse(contract.manifest);

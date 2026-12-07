@@ -286,12 +286,12 @@ fn schema46_current_history_adopt_empty_manifests_and_invalid_generations_never_
     )
     .unwrap();
     let migrated = core.get_project(&id).unwrap();
-    assert_eq!(migrated.schema_version, 48);
+    assert_eq!(migrated.schema_version, 49);
     assert!(migrated.narration_manifests.is_empty());
     let history: Value =
         serde_json::from_slice(&std::fs::read(dir.join("history.json")).unwrap()).unwrap();
     for side in ["undo", "redo"] {
-        assert_eq!(history[side][0]["schemaVersion"], 48);
+        assert_eq!(history[side][0]["schemaVersion"], 49);
         assert_eq!(history[side][0]["narrationManifests"], json!([]));
     }
     let current = serde_json::to_value(migrated).unwrap();
@@ -318,7 +318,7 @@ fn schema46_current_history_adopt_empty_manifests_and_invalid_generations_never_
         },
         {
             let mut v = current.clone();
-            v["schemaVersion"] = json!(49);
+            v["schemaVersion"] = json!(50);
             v
         },
     ] {
@@ -788,14 +788,14 @@ fn edit_draft_v2_replays_migrated_bases_and_cannot_invalidate_owned_bindings() {
     )
     .unwrap();
     let preview = core.get_draft_state(&legacy_id, &draft.id).unwrap();
-    assert_eq!(preview.project.schema_version, 48);
+    assert_eq!(preview.project.schema_version, 49);
     assert!(preview.project.narration_manifests.is_empty());
     assert_eq!(std::fs::read(&draft_path).unwrap(), before);
     let wire: Value = serde_json::from_slice(&before).unwrap();
     assert_eq!(wire["version"], 2);
     assert!(wire.get("schemaVersion").is_none() && wire.get("narrationManifests").is_none());
     core.commit_draft(&legacy_id, &draft.id, 0).unwrap();
-    assert_eq!(core.get_project(&legacy_id).unwrap().schema_version, 48);
+    assert_eq!(core.get_project(&legacy_id).unwrap().schema_version, 49);
 }
 
 #[test]
@@ -1243,7 +1243,7 @@ fn main47_narration_and_retained_history_survive_artwork48_without_identity_loss
         serde_json::to_vec(&json!({"undo":[legacy],"redo":[]})).unwrap(),
     )
     .unwrap();
-    assert_eq!(core.get_project(&id).unwrap().schema_version, 48);
+    assert_eq!(core.get_project(&id).unwrap().schema_version, 49);
     let png_path = root.path().join("original.png");
     let mut png = Vec::new();
     {

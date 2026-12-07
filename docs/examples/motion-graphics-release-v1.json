@@ -1,7 +1,7 @@
 {
   "exampleVersion": 1,
   "protocolVersion": 1,
-  "projectSchemaVersion": 48,
+  "projectSchemaVersion": 49,
   "requiredEditorCapabilities": [
     "component_definitions",
     "component_instance_evaluation",

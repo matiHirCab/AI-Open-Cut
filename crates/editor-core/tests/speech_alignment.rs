@@ -565,6 +565,17 @@ fn raw_duplicate_alignment_fields_remain_rejected_after_legacy_inspection() {
     }
 }
 
+/// #210 schema49 is the only change after the artwork/narration integration;
+/// its exact inverse precedes every older pinned projection.
+fn restore_repair_catalog_marker(current: &str) -> String {
+    assert_eq!(current.matches("\"projectSchemaVersion\": 49").count(), 1);
+    current.replacen(
+        "\"projectSchemaVersion\": 49",
+        "\"projectSchemaVersion\": 48",
+        1,
+    )
+}
+
 fn restore_integration_catalog_marker(current: &str, name: &str) -> String {
     use sha2::{Digest, Sha256};
     let pins: Value = serde_json::from_str(include_str!(
@@ -612,8 +623,10 @@ fn artwork_marker_inverse_rejects_missing_duplicate_and_unrelated_raw_drift() {
     ))
     .unwrap();
     let name = "animation-channels-v1.json";
-    let current = include_str!("../../../contracts/animation-channels-v1.json");
-    let current = restore_integration_catalog_marker(current, name);
+    let current = restore_repair_catalog_marker(include_str!(
+        "../../../contracts/animation-channels-v1.json"
+    ));
+    let current = restore_integration_catalog_marker(&current, name);
     let current = current.as_str();
     let previous = restore_artwork_catalog_marker(current, name, &pins);
     assert!(previous.contains("\"projectSchemaVersion\": 46"));
@@ -655,6 +668,11 @@ fn current_catalog_markers_preserve_independently_captured_schema37_bytes() {
     for name in pins["currentMarkerCatalogs"].as_array().unwrap() {
         let name = name.as_str().unwrap();
         let current = std::fs::read_to_string(root.join(name)).unwrap();
+        let current = if current.contains("\"projectSchemaVersion\": 49") {
+            restore_repair_catalog_marker(&current)
+        } else {
+            current
+        };
         let current = if current.contains("\"projectSchemaVersion\": 48") {
             restore_integration_catalog_marker(&current, name)
         } else {
@@ -960,7 +978,10 @@ fn aligned_request_failures_preserve_current_and_legacy_files_and_exact_codes() 
 #[test]
 fn integration_marker_inverse_rejects_missing_duplicate_and_unrelated_raw_drift() {
     let name = "animation-channels-v1.json";
-    let current = include_str!("../../../contracts/animation-channels-v1.json");
+    let current = restore_repair_catalog_marker(include_str!(
+        "../../../contracts/animation-channels-v1.json"
+    ));
+    let current = current.as_str();
     let missing = current.replacen(
         "\"projectSchemaVersion\": 48",
         "\"projectSchemaVersion\": 47",
