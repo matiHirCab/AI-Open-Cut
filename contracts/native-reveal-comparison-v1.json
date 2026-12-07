@@ -1,0 +1,3408 @@
+{
+  "version": 1,
+  "recipeId": "native-reveal-comparison-v1",
+  "contract": "native-reveal-comparison-v1",
+  "projectSchemaVersion": 48,
+  "durationMs": 3000,
+  "frameMs": 1000,
+  "rangeMs": [
+    0,
+    500
+  ],
+  "sampleTimesMs": [
+    0,
+    200,
+    400,
+    1000
+  ],
+  "safeAreas": {
+    "landscape": {
+      "x": 96,
+      "y": 54,
+      "width": 1728,
+      "height": 972
+    },
+    "short": {
+      "x": 60,
+      "y": 220,
+      "width": 960,
+      "height": 1320
+    }
+  },
+  "artwork": {
+    "anchor": "center",
+    "scale": 1,
+    "minimumFrame": 560,
+    "frames": {
+      "landscape": {
+        "reveal": {
+          "x": 600,
+          "y": 80,
+          "width": 720,
+          "height": 720,
+          "centerX": 960.0,
+          "centerY": 440.0
+        },
+        "current": {
+          "x": 196,
+          "y": 190,
+          "width": 640,
+          "height": 640,
+          "centerX": 516.0,
+          "centerY": 510.0
+        },
+        "redesigned": {
+          "x": 1084,
+          "y": 190,
+          "width": 640,
+          "height": 640,
+          "centerX": 1404.0,
+          "centerY": 510.0
+        },
+        "verdict": {
+          "x": 1264,
+          "y": 260,
+          "width": 560,
+          "height": 560,
+          "centerX": 1544.0,
+          "centerY": 540.0
+        }
+      },
+      "short": {
+        "reveal": {
+          "x": 180,
+          "y": 300,
+          "width": 720,
+          "height": 720,
+          "centerX": 540.0,
+          "centerY": 660.0
+        },
+        "current": {
+          "x": 80,
+          "y": 330,
+          "width": 560,
+          "height": 560,
+          "centerX": 360.0,
+          "centerY": 610.0
+        },
+        "redesigned": {
+          "x": 80,
+          "y": 950,
+          "width": 560,
+          "height": 560,
+          "centerX": 360.0,
+          "centerY": 1230.0
+        },
+        "verdict": {
+          "x": 260,
+          "y": 240,
+          "width": 560,
+          "height": 560,
+          "centerX": 540.0,
+          "centerY": 520.0
+        }
+      }
+    },
+    "rule": "Managed images whose pixel width and height are within the frame render whole and centered; prepare larger artwork first. No crop, mask or upscaling."
+  },
+  "caps": {
+    "maximumVisualLeaves": 16,
+    "maximumAnimationChannels": 1,
+    "textFit": "shrink"
+  },
+  "provenance": {
+    "geometry": "Original native rectangles, ellipses and text authored for this recipe",
+    "artwork": "Caller-supplied managed images only; tests use original synthetic images",
+    "externalArtwork": [],
+    "tracing": false
+  },
+  "placeholders": {
+    "$overlay": "Existing root overlay track ID",
+    "$artwork": "Already imported managed image in this project",
+    "$artwork_alt": "Second managed image for the redesigned comparison side"
+  },
+  "recipes": {
+    "reveal": {
+      "landscape": {
+        "canvas": {
+          "width": 1920,
+          "height": 1080,
+          "fps": 30
+        },
+        "operations": [
+          {
+            "operation": "component_create",
+            "name": "Native reveal landscape v1",
+            "width": 1920,
+            "height": 1080,
+            "durationMs": 3000,
+            "tracks": [
+              {
+                "id": "scene_layers",
+                "name": "reveal layers",
+                "trackType": "overlay",
+                "items": [
+                  {
+                    "id": "background",
+                    "stackOrder": 0,
+                    "startMs": 0,
+                    "durationMs": 3000,
+                    "keyframes": [],
+                    "type": "shape",
+                    "geometry": {
+                      "type": "rectangle",
+                      "width": 1920,
+                      "height": 1080
+                    },
+                    "fill": {
+                      "type": "solid",
+                      "color": {
+                        "r": 0.06274509803921569,
+                        "g": 0.09411764705882353,
+                        "b": 0.1568627450980392,
+                        "a": 1
+                      }
+                    },
+                    "stroke": null,
+                    "transform2d": {
+                      "position": {
+                        "x": 0,
+                        "y": 0,
+                        "unit": "pixels"
+                      },
+                      "anchor": {
+                        "x": 0,
+                        "y": 0
+                      },
+                      "scaleX": 1,
+                      "scaleY": 1,
+                      "rotationDeg": 0,
+                      "skewXDeg": 0,
+                      "skewYDeg": 0,
+                      "opacity": 1
+                    }
+                  },
+                  {
+                    "id": "glow",
+                    "stackOrder": 1,
+                    "startMs": 0,
+                    "durationMs": 3000,
+                    "keyframes": [],
+                    "type": "shape",
+                    "geometry": {
+                      "type": "ellipse",
+                      "width": 900,
+                      "height": 900
+                    },
+                    "fill": {
+                      "type": "solid",
+                      "color": {
+                        "r": 0.16862745098039217,
+                        "g": 0.22745098039215686,
+                        "b": 0.403921568627451,
+                        "a": 1
+                      }
+                    },
+                    "stroke": null,
+                    "transform2d": {
+                      "position": {
+                        "x": 510,
+                        "y": 0,
+                        "unit": "pixels"
+                      },
+                      "anchor": {
+                        "x": 0,
+                        "y": 0
+                      },
+                      "scaleX": 1,
+                      "scaleY": 1,
+                      "rotationDeg": 0,
+                      "skewXDeg": 0,
+                      "skewYDeg": 0,
+                      "opacity": 1
+                    }
+                  },
+                  {
+                    "id": "artwork_frame",
+                    "stackOrder": 2,
+                    "startMs": 0,
+                    "durationMs": 3000,
+                    "keyframes": [],
+                    "type": "shape",
+                    "geometry": {
+                      "type": "rectangle",
+                      "width": 720,
+                      "height": 720
+                    },
+                    "fill": {
+                      "type": "solid",
+                      "color": {
+                        "r": 0.9490196078431372,
+                        "g": 0.9568627450980393,
+                        "b": 0.9686274509803922,
+                        "a": 1
+                      }
+                    },
+                    "stroke": null,
+                    "transform2d": {
+                      "position": {
+                        "x": 600,
+                        "y": 80,
+                        "unit": "pixels"
+                      },
+                      "anchor": {
+                        "x": 0,
+                        "y": 0
+                      },
+                      "scaleX": 1,
+                      "scaleY": 1,
+                      "rotationDeg": 0,
+                      "skewXDeg": 0,
+                      "skewYDeg": 0,
+                      "opacity": 1
+                    }
+                  },
+                  {
+                    "id": "artwork",
+                    "stackOrder": 3,
+                    "startMs": 0,
+                    "durationMs": 3000,
+                    "keyframes": [],
+                    "type": "media",
+                    "assetId": "$artwork",
+                    "sourceInMs": 0,
+                    "audio": {
+                      "volume": 1,
+                      "muted": true,
+                      "fadeInMs": 0,
+                      "fadeOutMs": 0
+                    },
+                    "transform2d": {
+                      "position": {
+                        "x": 960,
+                        "y": 440,
+                        "unit": "pixels"
+                      },
+                      "anchor": {
+                        "x": 0.5,
+                        "y": 0.5
+                      },
+                      "scaleX": 1,
+                      "scaleY": 1,
+                      "rotationDeg": 0,
+                      "skewXDeg": 0,
+                      "skewYDeg": 0,
+                      "opacity": 1
+                    }
+                  },
+                  {
+                    "id": "title",
+                    "stackOrder": 4,
+                    "startMs": 0,
+                    "durationMs": 3000,
+                    "keyframes": [],
+                    "type": "text",
+                    "text": "THE REVEAL",
+                    "fontSize": 96,
+                    "color": "#ffffff",
+                    "style": {
+                      "alignment": "center",
+                      "layout": {
+                        "bounds": {
+                          "widthPx": 1728,
+                          "heightPx": 120
+                        },
+                        "wrap": "word",
+                        "verticalAlignment": "center",
+                        "fit": "shrink"
+                      }
+                    },
+                    "transform2d": {
+                      "position": {
+                        "x": 96,
+                        "y": 820,
+                        "unit": "pixels"
+                      },
+                      "anchor": {
+                        "x": 0,
+                        "y": 0
+                      },
+                      "scaleX": 1,
+                      "scaleY": 1,
+                      "rotationDeg": 0,
+                      "skewXDeg": 0,
+                      "skewYDeg": 0,
+                      "opacity": 1
+                    }
+                  },
+                  {
+                    "id": "subtitle",
+                    "stackOrder": 5,
+                    "startMs": 0,
+                    "durationMs": 3000,
+                    "keyframes": [],
+                    "type": "text",
+                    "text": "Original synthetic subtitle",
+                    "fontSize": 44,
+                    "color": "#cfd8e3",
+                    "style": {
+                      "alignment": "center",
+                      "layout": {
+                        "bounds": {
+                          "widthPx": 1728,
+                          "heightPx": 70
+                        },
+                        "wrap": "word",
+                        "verticalAlignment": "center",
+                        "fit": "shrink"
+                      }
+                    },
+                    "transform2d": {
+                      "position": {
+                        "x": 96,
+                        "y": 950,
+                        "unit": "pixels"
+                      },
+                      "anchor": {
+                        "x": 0,
+                        "y": 0
+                      },
+                      "scaleX": 1,
+                      "scaleY": 1,
+                      "rotationDeg": 0,
+                      "skewXDeg": 0,
+                      "skewYDeg": 0,
+                      "opacity": 1
+                    }
+                  }
+                ]
+              }
+            ],
+            "slots": [],
+            "resultAlias": "reveal"
+          },
+          {
+            "operation": "component_define_slots",
+            "componentId": "@reveal",
+            "slots": [
+              {
+                "id": "title",
+                "name": "Title",
+                "kind": "text",
+                "required": true,
+                "defaultValue": {
+                  "type": "text",
+                  "value": "THE REVEAL"
+                },
+                "binding": {
+                  "targetLayerId": "title",
+                  "property": "text.document"
+                },
+                "constraints": {
+                  "minLength": 1,
+                  "maxLength": 60
+                }
+              },
+              {
+                "id": "subtitle",
+                "name": "Subtitle",
+                "kind": "text",
+                "required": true,
+                "defaultValue": {
+                  "type": "text",
+                  "value": "Original synthetic subtitle"
+                },
+                "binding": {
+                  "targetLayerId": "subtitle",
+                  "property": "text.document"
+                },
+                "constraints": {
+                  "minLength": 1,
+                  "maxLength": 120
+                }
+              },
+              {
+                "id": "subtitle_hidden",
+                "name": "Hide subtitle",
+                "kind": "boolean",
+                "required": false,
+                "defaultValue": {
+                  "type": "boolean",
+                  "value": false
+                },
+                "binding": {
+                  "targetLayerId": "subtitle",
+                  "property": "visual.hidden"
+                },
+                "constraints": {}
+              },
+              {
+                "id": "artwork",
+                "name": "Artwork",
+                "kind": "asset",
+                "required": true,
+                "defaultValue": {
+                  "type": "asset",
+                  "value": {
+                    "kind": "asset",
+                    "scope": "project",
+                    "id": "$artwork"
+                  }
+                },
+                "binding": {
+                  "targetLayerId": "artwork",
+                  "property": "media.asset"
+                },
+                "constraints": {
+                  "assetKinds": [
+                    "image"
+                  ]
+                }
+              },
+              {
+                "id": "background_color",
+                "name": "Background color",
+                "kind": "color",
+                "required": false,
+                "defaultValue": {
+                  "type": "color",
+                  "value": "#101828"
+                },
+                "binding": {
+                  "targetLayerId": "background",
+                  "property": "shape.fill.color"
+                },
+                "constraints": {}
+              },
+              {
+                "id": "accent_color",
+                "name": "Accent color",
+                "kind": "color",
+                "required": false,
+                "defaultValue": {
+                  "type": "color",
+                  "value": "#2b3a67"
+                },
+                "binding": {
+                  "targetLayerId": "glow",
+                  "property": "shape.fill.color"
+                },
+                "constraints": {}
+              },
+              {
+                "id": "frame_color",
+                "name": "Frame color",
+                "kind": "color",
+                "required": false,
+                "defaultValue": {
+                  "type": "color",
+                  "value": "#f2f4f7"
+                },
+                "binding": {
+                  "targetLayerId": "artwork_frame",
+                  "property": "shape.fill.color"
+                },
+                "constraints": {}
+              },
+              {
+                "id": "title_color",
+                "name": "Title color",
+                "kind": "color",
+                "required": false,
+                "defaultValue": {
+                  "type": "color",
+                  "value": "#ffffff"
+                },
+                "binding": {
+                  "targetLayerId": "title",
+                  "property": "text.color"
+                },
+                "constraints": {}
+              }
+            ]
+          },
+          {
+            "operation": "add_component_instance",
+            "trackId": "$overlay",
+            "componentId": "@reveal",
+            "startMs": 0,
+            "durationMs": 3000,
+            "trimStartMs": 0,
+            "timeScale": 1,
+            "transform": {
+              "positionX": 0,
+              "positionY": 0,
+              "scale": 1,
+              "opacity": 1
+            },
+            "slotValues": {
+              "title": {
+                "type": "text",
+                "value": "THE REVEAL"
+              }
+            },
+            "resultAlias": "reveal_scene"
+          },
+          {
+            "operation": "set_animation_channels",
+            "itemId": "@reveal_scene",
+            "animationChannels": [
+              {
+                "property": "transform.opacity",
+                "keyframes": [
+                  {
+                    "timeMs": 0,
+                    "value": {
+                      "type": "scalar",
+                      "value": 0
+                    },
+                    "curve": "linear"
+                  },
+                  {
+                    "timeMs": 400,
+                    "value": {
+                      "type": "scalar",
+                      "value": 1
+                    },
+                    "curve": "hold"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "short": {
+        "canvas": {
+          "width": 1080,
+          "height": 1920,
+          "fps": 30
+        },
+        "operations": [
+          {
+            "operation": "component_create",
+            "name": "Native reveal short v1",
+            "width": 1080,
+            "height": 1920,
+            "durationMs": 3000,
+            "tracks": [
+              {
+                "id": "scene_layers",
+                "name": "reveal layers",
+                "trackType": "overlay",
+                "items": [
+                  {
+                    "id": "background",
+                    "stackOrder": 0,
+                    "startMs": 0,
+                    "durationMs": 3000,
+                    "keyframes": [],
+                    "type": "shape",
+                    "geometry": {
+                      "type": "rectangle",
+                      "width": 1080,
+                      "height": 1920
+                    },
+                    "fill": {
+                      "type": "solid",
+                      "color": {
+                        "r": 0.06274509803921569,
+                        "g": 0.09411764705882353,
+                        "b": 0.1568627450980392,
+                        "a": 1
+                      }
+                    },
+                    "stroke": null,
+                    "transform2d": {
+                      "position": {
+                        "x": 0,
+                        "y": 0,
+                        "unit": "pixels"
+                      },
+                      "anchor": {
+                        "x": 0,
+                        "y": 0
+                      },
+                      "scaleX": 1,
+                      "scaleY": 1,
+                      "rotationDeg": 0,
+                      "skewXDeg": 0,
+                      "skewYDeg": 0,
+                      "opacity": 1
+                    }
+                  },
+                  {
+                    "id": "glow",
+                    "stackOrder": 1,
+                    "startMs": 0,
+                    "durationMs": 3000,
+                    "keyframes": [],
+                    "type": "shape",
+                    "geometry": {
+                      "type": "ellipse",
+                      "width": 960,
+                      "height": 960
+                    },
+                    "fill": {
+                      "type": "solid",
+                      "color": {
+                        "r": 0.16862745098039217,
+                        "g": 0.22745098039215686,
+                        "b": 0.403921568627451,
+                        "a": 1
+                      }
+                    },
+                    "stroke": null,
+                    "transform2d": {
+                      "position": {
+                        "x": 60,
+                        "y": 180,
+                        "unit": "pixels"
+                      },
+                      "anchor": {
+                        "x": 0,
+                        "y": 0
+                      },
+                      "scaleX": 1,
+                      "scaleY": 1,
+                      "rotationDeg": 0,
+                      "skewXDeg": 0,
+                      "skewYDeg": 0,
+                      "opacity": 1
+                    }
+                  },
+                  {
+                    "id": "artwork_frame",
+                    "stackOrder": 2,
+                    "startMs": 0,
+                    "durationMs": 3000,
+                    "keyframes": [],
+                    "type": "shape",
+                    "geometry": {
+                      "type": "rectangle",
+                      "width": 720,
+                      "height": 720
+                    },
+                    "fill": {
+                      "type": "solid",
+                      "color": {
+                        "r": 0.9490196078431372,
+                        "g": 0.9568627450980393,
+                        "b": 0.9686274509803922,
+                        "a": 1
+                      }
+                    },
+                    "stroke": null,
+                    "transform2d": {
+                      "position": {
+                        "x": 180,
+                        "y": 300,
+                        "unit": "pixels"
+                      },
+                      "anchor": {
+                        "x": 0,
+                        "y": 0
+                      },
+                      "scaleX": 1,
+                      "scaleY": 1,
+                      "rotationDeg": 0,
+                      "skewXDeg": 0,
+                      "skewYDeg": 0,
+                      "opacity": 1
+                    }
+                  },
+                  {
+                    "id": "artwork",
+                    "stackOrder": 3,
+                    "startMs": 0,
+                    "durationMs": 3000,
+                    "keyframes": [],
+                    "type": "media",
+                    "assetId": "$artwork",
+                    "sourceInMs": 0,
+                    "audio": {
+                      "volume": 1,
+                      "muted": true,
+                      "fadeInMs": 0,
+                      "fadeOutMs": 0
+                    },
+                    "transform2d": {
+                      "position": {
+                        "x": 540,
+                        "y": 660,
+                        "unit": "pixels"
+                      },
+                      "anchor": {
+                        "x": 0.5,
+                        "y": 0.5
+                      },
+                      "scaleX": 1,
+                      "scaleY": 1,
+                      "rotationDeg": 0,
+                      "skewXDeg": 0,
+                      "skewYDeg": 0,
+                      "opacity": 1
+                    }
+                  },
+                  {
+                    "id": "title",
+                    "stackOrder": 4,
+                    "startMs": 0,
+                    "durationMs": 3000,
+                    "keyframes": [],
+                    "type": "text",
+                    "text": "THE REVEAL",
+                    "fontSize": 96,
+                    "color": "#ffffff",
+                    "style": {
+                      "alignment": "center",
+                      "layout": {
+                        "bounds": {
+                          "widthPx": 960,
+                          "heightPx": 200
+                        },
+                        "wrap": "word",
+                        "verticalAlignment": "center",
+                        "fit": "shrink"
+                      }
+                    },
+                    "transform2d": {
+                      "position": {
+                        "x": 60,
+                        "y": 1080,
+                        "unit": "pixels"
+                      },
+                      "anchor": {
+                        "x": 0,
+                        "y": 0
+                      },
+                      "scaleX": 1,
+                      "scaleY": 1,
+                      "rotationDeg": 0,
+                      "skewXDeg": 0,
+                      "skewYDeg": 0,
+                      "opacity": 1
+                    }
+                  },
+                  {
+                    "id": "subtitle",
+                    "stackOrder": 5,
+                    "startMs": 0,
+                    "durationMs": 3000,
+                    "keyframes": [],
+                    "type": "text",
+                    "text": "Original synthetic subtitle",
+                    "fontSize": 48,
+                    "color": "#cfd8e3",
+                    "style": {
+                      "alignment": "center",
+                      "layout": {
+                        "bounds": {
+                          "widthPx": 960,
+                          "heightPx": 160
+                        },
+                        "wrap": "word",
+                        "verticalAlignment": "center",
+                        "fit": "shrink"
+                      }
+                    },
+                    "transform2d": {
+                      "position": {
+                        "x": 60,
+                        "y": 1300,
+                        "unit": "pixels"
+                      },
+                      "anchor": {
+                        "x": 0,
+                        "y": 0
+                      },
+                      "scaleX": 1,
+                      "scaleY": 1,
+                      "rotationDeg": 0,
+                      "skewXDeg": 0,
+                      "skewYDeg": 0,
+                      "opacity": 1
+                    }
+                  }
+                ]
+              }
+            ],
+            "slots": [],
+            "resultAlias": "reveal"
+          },
+          {
+            "operation": "component_define_slots",
+            "componentId": "@reveal",
+            "slots": [
+              {
+                "id": "title",
+                "name": "Title",
+                "kind": "text",
+                "required": true,
+                "defaultValue": {
+                  "type": "text",
+                  "value": "THE REVEAL"
+                },
+                "binding": {
+                  "targetLayerId": "title",
+                  "property": "text.document"
+                },
+                "constraints": {
+                  "minLength": 1,
+                  "maxLength": 60
+                }
+              },
+              {
+                "id": "subtitle",
+                "name": "Subtitle",
+                "kind": "text",
+                "required": true,
+                "defaultValue": {
+                  "type": "text",
+                  "value": "Original synthetic subtitle"
+                },
+                "binding": {
+                  "targetLayerId": "subtitle",
+                  "property": "text.document"
+                },
+                "constraints": {
+                  "minLength": 1,
+                  "maxLength": 120
+                }
+              },
+              {
+                "id": "subtitle_hidden",
+                "name": "Hide subtitle",
+                "kind": "boolean",
+                "required": false,
+                "defaultValue": {
+                  "type": "boolean",
+                  "value": false
+                },
+                "binding": {
+                  "targetLayerId": "subtitle",
+                  "property": "visual.hidden"
+                },
+                "constraints": {}
+              },
+              {
+                "id": "artwork",
+                "name": "Artwork",
+                "kind": "asset",
+                "required": true,
+                "defaultValue": {
+                  "type": "asset",
+                  "value": {
+                    "kind": "asset",
+                    "scope": "project",
+                    "id": "$artwork"
+                  }
+                },
+                "binding": {
+                  "targetLayerId": "artwork",
+                  "property": "media.asset"
+                },
+                "constraints": {
+                  "assetKinds": [
+                    "image"
+                  ]
+                }
+              },
+              {
+                "id": "background_color",
+                "name": "Background color",
+                "kind": "color",
+                "required": false,
+                "defaultValue": {
+                  "type": "color",
+                  "value": "#101828"
+                },
+                "binding": {
+                  "targetLayerId": "background",
+                  "property": "shape.fill.color"
+                },
+                "constraints": {}
+              },
+              {
+                "id": "accent_color",
+                "name": "Accent color",
+                "kind": "color",
+                "required": false,
+                "defaultValue": {
+                  "type": "color",
+                  "value": "#2b3a67"
+                },
+                "binding": {
+                  "targetLayerId": "glow",
+                  "property": "shape.fill.color"
+                },
+                "constraints": {}
+              },
+              {
+                "id": "frame_color",
+                "name": "Frame color",
+                "kind": "color",
+                "required": false,
+                "defaultValue": {
+                  "type": "color",
+                  "value": "#f2f4f7"
+                },
+                "binding": {
+                  "targetLayerId": "artwork_frame",
+                  "property": "shape.fill.color"
+                },
+                "constraints": {}
+              },
+              {
+                "id": "title_color",
+                "name": "Title color",
+                "kind": "color",
+                "required": false,
+                "defaultValue": {
+                  "type": "color",
+                  "value": "#ffffff"
+                },
+                "binding": {
+                  "targetLayerId": "title",
+                  "property": "text.color"
+                },
+                "constraints": {}
+              }
+            ]
+          },
+          {
+            "operation": "add_component_instance",
+            "trackId": "$overlay",
+            "componentId": "@reveal",
+            "startMs": 0,
+            "durationMs": 3000,
+            "trimStartMs": 0,
+            "timeScale": 1,
+            "transform": {
+              "positionX": 0,
+              "positionY": 0,
+              "scale": 1,
+              "opacity": 1
+            },
+            "slotValues": {
+              "title": {
+                "type": "text",
+                "value": "THE REVEAL"
+              }
+            },
+            "resultAlias": "reveal_scene"
+          },
+          {
+            "operation": "set_animation_channels",
+            "itemId": "@reveal_scene",
+            "animationChannels": [
+              {
+                "property": "transform.opacity",
+                "keyframes": [
+                  {
+                    "timeMs": 0,
+                    "value": {
+                      "type": "scalar",
+                      "value": 0
+                    },
+                    "curve": "linear"
+                  },
+                  {
+                    "timeMs": 400,
+                    "value": {
+                      "type": "scalar",
+                      "value": 1
+                    },
+                    "curve": "hold"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "comparison": {
+      "landscape": {
+        "canvas": {
+          "width": 1920,
+          "height": 1080,
+          "fps": 30
+        },
+        "operations": [
+          {
+            "operation": "component_create",
+            "name": "Native comparison landscape v1",
+            "width": 1920,
+            "height": 1080,
+            "durationMs": 3000,
+            "tracks": [
+              {
+                "id": "scene_layers",
+                "name": "comparison layers",
+                "trackType": "overlay",
+                "items": [
+                  {
+                    "id": "background",
+                    "stackOrder": 0,
+                    "startMs": 0,
+                    "durationMs": 3000,
+                    "keyframes": [],
+                    "type": "shape",
+                    "geometry": {
+                      "type": "rectangle",
+                      "width": 1920,
+                      "height": 1080
+                    },
+                    "fill": {
+                      "type": "solid",
+                      "color": {
+                        "r": 0.058823529411764705,
+                        "g": 0.09019607843137255,
+                        "b": 0.16470588235294117,
+                        "a": 1
+                      }
+                    },
+                    "stroke": null,
+                    "transform2d": {
+                      "position": {
+                        "x": 0,
+                        "y": 0,
+                        "unit": "pixels"
+                      },
+                      "anchor": {
+                        "x": 0,
+                        "y": 0
+                      },
+                      "scaleX": 1,
+                      "scaleY": 1,
+                      "rotationDeg": 0,
+                      "skewXDeg": 0,
+                      "skewYDeg": 0,
+                      "opacity": 1
+                    }
+                  },
+                  {
+                    "id": "heading",
+                    "stackOrder": 1,
+                    "startMs": 0,
+                    "durationMs": 3000,
+                    "keyframes": [],
+                    "type": "text",
+                    "text": "Current vs redesigned",
+                    "fontSize": 56,
+                    "color": "#ffffff",
+                    "style": {
+                      "alignment": "center",
+                      "layout": {
+                        "bounds": {
+                          "widthPx": 1728,
+                          "heightPx": 90
+                        },
+                        "wrap": "word",
+                        "verticalAlignment": "center",
+                        "fit": "shrink"
+                      }
+                    },
+                    "transform2d": {
+                      "position": {
+                        "x": 96,
+                        "y": 54,
+                        "unit": "pixels"
+                      },
+                      "anchor": {
+                        "x": 0,
+                        "y": 0
+                      },
+                      "scaleX": 1,
+                      "scaleY": 1,
+                      "rotationDeg": 0,
+                      "skewXDeg": 0,
+                      "skewYDeg": 0,
+                      "opacity": 1
+                    }
+                  },
+                  {
+                    "id": "divider",
+                    "stackOrder": 2,
+                    "startMs": 0,
+                    "durationMs": 3000,
+                    "keyframes": [],
+                    "type": "shape",
+                    "geometry": {
+                      "type": "rectangle",
+                      "width": 8,
+                      "height": 860
+                    },
+                    "fill": {
+                      "type": "solid",
+                      "color": {
+                        "r": 0.5803921568627451,
+                        "g": 0.6392156862745098,
+                        "b": 0.7215686274509804,
+                        "a": 1
+                      }
+                    },
+                    "stroke": null,
+                    "transform2d": {
+                      "position": {
+                        "x": 956,
+                        "y": 160,
+                        "unit": "pixels"
+                      },
+                      "anchor": {
+                        "x": 0,
+                        "y": 0
+                      },
+                      "scaleX": 1,
+                      "scaleY": 1,
+                      "rotationDeg": 0,
+                      "skewXDeg": 0,
+                      "skewYDeg": 0,
+                      "opacity": 1
+                    }
+                  },
+                  {
+                    "id": "current_panel",
+                    "stackOrder": 3,
+                    "startMs": 0,
+                    "durationMs": 3000,
+                    "keyframes": [],
+                    "type": "shape",
+                    "geometry": {
+                      "type": "rectangle",
+                      "width": 840,
+                      "height": 860
+                    },
+                    "fill": {
+                      "type": "solid",
+                      "color": {
+                        "r": 0.11764705882352941,
+                        "g": 0.1607843137254902,
+                        "b": 0.23137254901960785,
+                        "a": 1
+                      }
+                    },
+                    "stroke": null,
+                    "transform2d": {
+                      "position": {
+                        "x": 96,
+                        "y": 160,
+                        "unit": "pixels"
+                      },
+                      "anchor": {
+                        "x": 0,
+                        "y": 0
+                      },
+                      "scaleX": 1,
+                      "scaleY": 1,
+                      "rotationDeg": 0,
+                      "skewXDeg": 0,
+                      "skewYDeg": 0,
+                      "opacity": 1
+                    }
+                  },
+                  {
+                    "id": "current_accent",
+                    "stackOrder": 4,
+                    "startMs": 0,
+                    "durationMs": 3000,
+                    "keyframes": [],
+                    "type": "shape",
+                    "geometry": {
+                      "type": "rectangle",
+                      "width": 840,
+                      "height": 12
+                    },
+                    "fill": {
+                      "type": "solid",
+                      "color": {
+                        "r": 0.2196078431372549,
+                        "g": 0.7411764705882353,
+                        "b": 0.9725490196078431,
+                        "a": 1
+                      }
+                    },
+                    "stroke": null,
+                    "transform2d": {
+                      "position": {
+                        "x": 96,
+                        "y": 160,
+                        "unit": "pixels"
+                      },
+                      "anchor": {
+                        "x": 0,
+                        "y": 0
+                      },
+                      "scaleX": 1,
+                      "scaleY": 1,
+                      "rotationDeg": 0,
+                      "skewXDeg": 0,
+                      "skewYDeg": 0,
+                      "opacity": 1
+                    }
+                  },
+                  {
+                    "id": "current_frame",
+                    "stackOrder": 5,
+                    "startMs": 0,
+                    "durationMs": 3000,
+                    "keyframes": [],
+                    "type": "shape",
+                    "geometry": {
+                      "type": "rectangle",
+                      "width": 640,
+                      "height": 640
+                    },
+                    "fill": {
+                      "type": "solid",
+                      "color": {
+                        "r": 0.8862745098039215,
+                        "g": 0.9098039215686274,
+                        "b": 0.9411764705882353,
+                        "a": 1
+                      }
+                    },
+                    "stroke": null,
+                    "transform2d": {
+                      "position": {
+                        "x": 196,
+                        "y": 190,
+                        "unit": "pixels"
+                      },
+                      "anchor": {
+                        "x": 0,
+                        "y": 0
+                      },
+                      "scaleX": 1,
+                      "scaleY": 1,
+                      "rotationDeg": 0,
+                      "skewXDeg": 0,
+                      "skewYDeg": 0,
+                      "opacity": 1
+                    }
+                  },
+                  {
+                    "id": "current_artwork",
+                    "stackOrder": 6,
+                    "startMs": 0,
+                    "durationMs": 3000,
+                    "keyframes": [],
+                    "type": "media",
+                    "assetId": "$artwork",
+                    "sourceInMs": 0,
+                    "audio": {
+                      "volume": 1,
+                      "muted": true,
+                      "fadeInMs": 0,
+                      "fadeOutMs": 0
+                    },
+                    "transform2d": {
+                      "position": {
+                        "x": 516,
+                        "y": 510,
+                        "unit": "pixels"
+                      },
+                      "anchor": {
+                        "x": 0.5,
+                        "y": 0.5
+                      },
+                      "scaleX": 1,
+                      "scaleY": 1,
+                      "rotationDeg": 0,
+                      "skewXDeg": 0,
+                      "skewYDeg": 0,
+                      "opacity": 1
+                    }
+                  },
+                  {
+                    "id": "current_label",
+                    "stackOrder": 7,
+                    "startMs": 0,
+                    "durationMs": 3000,
+                    "keyframes": [],
+                    "type": "text",
+                    "text": "CURRENT",
+                    "fontSize": 72,
+                    "color": "#ffffff",
+                    "style": {
+                      "alignment": "center",
+                      "layout": {
+                        "bounds": {
+                          "widthPx": 800,
+                          "heightPx": 140
+                        },
+                        "wrap": "word",
+                        "verticalAlignment": "center",
+                        "fit": "shrink"
+                      }
+                    },
+                    "transform2d": {
+                      "position": {
+                        "x": 116,
+                        "y": 850,
+                        "unit": "pixels"
+                      },
+                      "anchor": {
+                        "x": 0,
+                        "y": 0
+                      },
+                      "scaleX": 1,
+                      "scaleY": 1,
+                      "rotationDeg": 0,
+                      "skewXDeg": 0,
+                      "skewYDeg": 0,
+                      "opacity": 1
+                    }
+                  },
+                  {
+                    "id": "redesigned_panel",
+                    "stackOrder": 8,
+                    "startMs": 0,
+                    "durationMs": 3000,
+                    "keyframes": [],
+                    "type": "shape",
+                    "geometry": {
+                      "type": "rectangle",
+                      "width": 840,
+                      "height": 860
+                    },
+                    "fill": {
+                      "type": "solid",
+                      "color": {
+                        "r": 0.11764705882352941,
+                        "g": 0.1607843137254902,
+                        "b": 0.23137254901960785,
+                        "a": 1
+                      }
+                    },
+                    "stroke": null,
+                    "transform2d": {
+                      "position": {
+                        "x": 984,
+                        "y": 160,
+                        "unit": "pixels"
+                      },
+                      "anchor": {
+                        "x": 0,
+                        "y": 0
+                      },
+                      "scaleX": 1,
+                      "scaleY": 1,
+                      "rotationDeg": 0,
+                      "skewXDeg": 0,
+                      "skewYDeg": 0,
+                      "opacity": 1
+                    }
+                  },
+                  {
+                    "id": "redesigned_accent",
+                    "stackOrder": 9,
+                    "startMs": 0,
+                    "durationMs": 3000,
+                    "keyframes": [],
+                    "type": "shape",
+                    "geometry": {
+                      "type": "rectangle",
+                      "width": 840,
+                      "height": 12
+                    },
+                    "fill": {
+                      "type": "solid",
+                      "color": {
+                        "r": 0.9568627450980393,
+                        "g": 0.4470588235294118,
+                        "b": 0.7137254901960784,
+                        "a": 1
+                      }
+                    },
+                    "stroke": null,
+                    "transform2d": {
+                      "position": {
+                        "x": 984,
+                        "y": 160,
+                        "unit": "pixels"
+                      },
+                      "anchor": {
+                        "x": 0,
+                        "y": 0
+                      },
+                      "scaleX": 1,
+                      "scaleY": 1,
+                      "rotationDeg": 0,
+                      "skewXDeg": 0,
+                      "skewYDeg": 0,
+                      "opacity": 1
+                    }
+                  },
+                  {
+                    "id": "redesigned_frame",
+                    "stackOrder": 10,
+                    "startMs": 0,
+                    "durationMs": 3000,
+                    "keyframes": [],
+                    "type": "shape",
+                    "geometry": {
+                      "type": "rectangle",
+                      "width": 640,
+                      "height": 640
+                    },
+                    "fill": {
+                      "type": "solid",
+                      "color": {
+                        "r": 0.8862745098039215,
+                        "g": 0.9098039215686274,
+                        "b": 0.9411764705882353,
+                        "a": 1
+                      }
+                    },
+                    "stroke": null,
+                    "transform2d": {
+                      "position": {
+                        "x": 1084,
+                        "y": 190,
+                        "unit": "pixels"
+                      },
+                      "anchor": {
+                        "x": 0,
+                        "y": 0
+                      },
+                      "scaleX": 1,
+                      "scaleY": 1,
+                      "rotationDeg": 0,
+                      "skewXDeg": 0,
+                      "skewYDeg": 0,
+                      "opacity": 1
+                    }
+                  },
+                  {
+                    "id": "redesigned_artwork",
+                    "stackOrder": 11,
+                    "startMs": 0,
+                    "durationMs": 3000,
+                    "keyframes": [],
+                    "type": "media",
+                    "assetId": "$artwork",
+                    "sourceInMs": 0,
+                    "audio": {
+                      "volume": 1,
+                      "muted": true,
+                      "fadeInMs": 0,
+                      "fadeOutMs": 0
+                    },
+                    "transform2d": {
+                      "position": {
+                        "x": 1404,
+                        "y": 510,
+                        "unit": "pixels"
+                      },
+                      "anchor": {
+                        "x": 0.5,
+                        "y": 0.5
+                      },
+                      "scaleX": 1,
+                      "scaleY": 1,
+                      "rotationDeg": 0,
+                      "skewXDeg": 0,
+                      "skewYDeg": 0,
+                      "opacity": 1
+                    }
+                  },
+                  {
+                    "id": "redesigned_label",
+                    "stackOrder": 12,
+                    "startMs": 0,
+                    "durationMs": 3000,
+                    "keyframes": [],
+                    "type": "text",
+                    "text": "REDESIGNED",
+                    "fontSize": 72,
+                    "color": "#ffffff",
+                    "style": {
+                      "alignment": "center",
+                      "layout": {
+                        "bounds": {
+                          "widthPx": 800,
+                          "heightPx": 140
+                        },
+                        "wrap": "word",
+                        "verticalAlignment": "center",
+                        "fit": "shrink"
+                      }
+                    },
+                    "transform2d": {
+                      "position": {
+                        "x": 1004,
+                        "y": 850,
+                        "unit": "pixels"
+                      },
+                      "anchor": {
+                        "x": 0,
+                        "y": 0
+                      },
+                      "scaleX": 1,
+                      "scaleY": 1,
+                      "rotationDeg": 0,
+                      "skewXDeg": 0,
+                      "skewYDeg": 0,
+                      "opacity": 1
+                    }
+                  }
+                ]
+              }
+            ],
+            "slots": [],
+            "resultAlias": "comparison"
+          },
+          {
+            "operation": "component_define_slots",
+            "componentId": "@comparison",
+            "slots": [
+              {
+                "id": "heading",
+                "name": "Heading",
+                "kind": "text",
+                "required": true,
+                "defaultValue": {
+                  "type": "text",
+                  "value": "Current vs redesigned"
+                },
+                "binding": {
+                  "targetLayerId": "heading",
+                  "property": "text.document"
+                },
+                "constraints": {
+                  "minLength": 1,
+                  "maxLength": 60
+                }
+              },
+              {
+                "id": "heading_hidden",
+                "name": "Hide heading",
+                "kind": "boolean",
+                "required": false,
+                "defaultValue": {
+                  "type": "boolean",
+                  "value": false
+                },
+                "binding": {
+                  "targetLayerId": "heading",
+                  "property": "visual.hidden"
+                },
+                "constraints": {}
+              },
+              {
+                "id": "current_label",
+                "name": "Current label",
+                "kind": "text",
+                "required": true,
+                "defaultValue": {
+                  "type": "text",
+                  "value": "CURRENT"
+                },
+                "binding": {
+                  "targetLayerId": "current_label",
+                  "property": "text.document"
+                },
+                "constraints": {
+                  "minLength": 1,
+                  "maxLength": 24
+                }
+              },
+              {
+                "id": "current_artwork",
+                "name": "Current artwork",
+                "kind": "asset",
+                "required": true,
+                "defaultValue": {
+                  "type": "asset",
+                  "value": {
+                    "kind": "asset",
+                    "scope": "project",
+                    "id": "$artwork"
+                  }
+                },
+                "binding": {
+                  "targetLayerId": "current_artwork",
+                  "property": "media.asset"
+                },
+                "constraints": {
+                  "assetKinds": [
+                    "image"
+                  ]
+                }
+              },
+              {
+                "id": "current_accent",
+                "name": "Current accent",
+                "kind": "color",
+                "required": false,
+                "defaultValue": {
+                  "type": "color",
+                  "value": "#38bdf8"
+                },
+                "binding": {
+                  "targetLayerId": "current_accent",
+                  "property": "shape.fill.color"
+                },
+                "constraints": {}
+              },
+              {
+                "id": "redesigned_label",
+                "name": "Redesigned label",
+                "kind": "text",
+                "required": true,
+                "defaultValue": {
+                  "type": "text",
+                  "value": "REDESIGNED"
+                },
+                "binding": {
+                  "targetLayerId": "redesigned_label",
+                  "property": "text.document"
+                },
+                "constraints": {
+                  "minLength": 1,
+                  "maxLength": 24
+                }
+              },
+              {
+                "id": "redesigned_artwork",
+                "name": "Redesigned artwork",
+                "kind": "asset",
+                "required": true,
+                "defaultValue": {
+                  "type": "asset",
+                  "value": {
+                    "kind": "asset",
+                    "scope": "project",
+                    "id": "$artwork"
+                  }
+                },
+                "binding": {
+                  "targetLayerId": "redesigned_artwork",
+                  "property": "media.asset"
+                },
+                "constraints": {
+                  "assetKinds": [
+                    "image"
+                  ]
+                }
+              },
+              {
+                "id": "redesigned_accent",
+                "name": "Redesigned accent",
+                "kind": "color",
+                "required": false,
+                "defaultValue": {
+                  "type": "color",
+                  "value": "#f472b6"
+                },
+                "binding": {
+                  "targetLayerId": "redesigned_accent",
+                  "property": "shape.fill.color"
+                },
+                "constraints": {}
+              },
+              {
+                "id": "background_color",
+                "name": "Background color",
+                "kind": "color",
+                "required": false,
+                "defaultValue": {
+                  "type": "color",
+                  "value": "#0f172a"
+                },
+                "binding": {
+                  "targetLayerId": "background",
+                  "property": "shape.fill.color"
+                },
+                "constraints": {}
+              },
+              {
+                "id": "divider_color",
+                "name": "Divider color",
+                "kind": "color",
+                "required": false,
+                "defaultValue": {
+                  "type": "color",
+                  "value": "#94a3b8"
+                },
+                "binding": {
+                  "targetLayerId": "divider",
+                  "property": "shape.fill.color"
+                },
+                "constraints": {}
+              }
+            ]
+          },
+          {
+            "operation": "add_component_instance",
+            "trackId": "$overlay",
+            "componentId": "@comparison",
+            "startMs": 0,
+            "durationMs": 3000,
+            "trimStartMs": 0,
+            "timeScale": 1,
+            "transform": {
+              "positionX": 0,
+              "positionY": 0,
+              "scale": 1,
+              "opacity": 1
+            },
+            "slotValues": {
+              "current_artwork": {
+                "type": "asset",
+                "value": {
+                  "kind": "asset",
+                  "scope": "project",
+                  "id": "$artwork"
+                }
+              },
+              "redesigned_artwork": {
+                "type": "asset",
+                "value": {
+                  "kind": "asset",
+                  "scope": "project",
+                  "id": "$artwork_alt"
+                }
+              }
+            },
+            "resultAlias": "comparison_scene"
+          }
+        ]
+      },
+      "short": {
+        "canvas": {
+          "width": 1080,
+          "height": 1920,
+          "fps": 30
+        },
+        "operations": [
+          {
+            "operation": "component_create",
+            "name": "Native comparison short v1",
+            "width": 1080,
+            "height": 1920,
+            "durationMs": 3000,
+            "tracks": [
+              {
+                "id": "scene_layers",
+                "name": "comparison layers",
+                "trackType": "overlay",
+                "items": [
+                  {
+                    "id": "background",
+                    "stackOrder": 0,
+                    "startMs": 0,
+                    "durationMs": 3000,
+                    "keyframes": [],
+                    "type": "shape",
+                    "geometry": {
+                      "type": "rectangle",
+                      "width": 1080,
+                      "height": 1920
+                    },
+                    "fill": {
+                      "type": "solid",
+                      "color": {
+                        "r": 0.058823529411764705,
+                        "g": 0.09019607843137255,
+                        "b": 0.16470588235294117,
+                        "a": 1
+                      }
+                    },
+                    "stroke": null,
+                    "transform2d": {
+                      "position": {
+                        "x": 0,
+                        "y": 0,
+                        "unit": "pixels"
+                      },
+                      "anchor": {
+                        "x": 0,
+                        "y": 0
+                      },
+                      "scaleX": 1,
+                      "scaleY": 1,
+                      "rotationDeg": 0,
+                      "skewXDeg": 0,
+                      "skewYDeg": 0,
+                      "opacity": 1
+                    }
+                  },
+                  {
+                    "id": "heading",
+                    "stackOrder": 1,
+                    "startMs": 0,
+                    "durationMs": 3000,
+                    "keyframes": [],
+                    "type": "text",
+                    "text": "Current vs redesigned",
+                    "fontSize": 48,
+                    "color": "#ffffff",
+                    "style": {
+                      "alignment": "center",
+                      "layout": {
+                        "bounds": {
+                          "widthPx": 960,
+                          "heightPx": 80
+                        },
+                        "wrap": "word",
+                        "verticalAlignment": "center",
+                        "fit": "shrink"
+                      }
+                    },
+                    "transform2d": {
+                      "position": {
+                        "x": 60,
+                        "y": 220,
+                        "unit": "pixels"
+                      },
+                      "anchor": {
+                        "x": 0,
+                        "y": 0
+                      },
+                      "scaleX": 1,
+                      "scaleY": 1,
+                      "rotationDeg": 0,
+                      "skewXDeg": 0,
+                      "skewYDeg": 0,
+                      "opacity": 1
+                    }
+                  },
+                  {
+                    "id": "divider",
+                    "stackOrder": 2,
+                    "startMs": 0,
+                    "durationMs": 3000,
+                    "keyframes": [],
+                    "type": "shape",
+                    "geometry": {
+                      "type": "rectangle",
+                      "width": 960,
+                      "height": 8
+                    },
+                    "fill": {
+                      "type": "solid",
+                      "color": {
+                        "r": 0.5803921568627451,
+                        "g": 0.6392156862745098,
+                        "b": 0.7215686274509804,
+                        "a": 1
+                      }
+                    },
+                    "stroke": null,
+                    "transform2d": {
+                      "position": {
+                        "x": 60,
+                        "y": 916,
+                        "unit": "pixels"
+                      },
+                      "anchor": {
+                        "x": 0,
+                        "y": 0
+                      },
+                      "scaleX": 1,
+                      "scaleY": 1,
+                      "rotationDeg": 0,
+                      "skewXDeg": 0,
+                      "skewYDeg": 0,
+                      "opacity": 1
+                    }
+                  },
+                  {
+                    "id": "current_panel",
+                    "stackOrder": 3,
+                    "startMs": 0,
+                    "durationMs": 3000,
+                    "keyframes": [],
+                    "type": "shape",
+                    "geometry": {
+                      "type": "rectangle",
+                      "width": 960,
+                      "height": 600
+                    },
+                    "fill": {
+                      "type": "solid",
+                      "color": {
+                        "r": 0.11764705882352941,
+                        "g": 0.1607843137254902,
+                        "b": 0.23137254901960785,
+                        "a": 1
+                      }
+                    },
+                    "stroke": null,
+                    "transform2d": {
+                      "position": {
+                        "x": 60,
+                        "y": 310,
+                        "unit": "pixels"
+                      },
+                      "anchor": {
+                        "x": 0,
+                        "y": 0
+                      },
+                      "scaleX": 1,
+                      "scaleY": 1,
+                      "rotationDeg": 0,
+                      "skewXDeg": 0,
+                      "skewYDeg": 0,
+                      "opacity": 1
+                    }
+                  },
+                  {
+                    "id": "current_accent",
+                    "stackOrder": 4,
+                    "startMs": 0,
+                    "durationMs": 3000,
+                    "keyframes": [],
+                    "type": "shape",
+                    "geometry": {
+                      "type": "rectangle",
+                      "width": 960,
+                      "height": 12
+                    },
+                    "fill": {
+                      "type": "solid",
+                      "color": {
+                        "r": 0.2196078431372549,
+                        "g": 0.7411764705882353,
+                        "b": 0.9725490196078431,
+                        "a": 1
+                      }
+                    },
+                    "stroke": null,
+                    "transform2d": {
+                      "position": {
+                        "x": 60,
+                        "y": 310,
+                        "unit": "pixels"
+                      },
+                      "anchor": {
+                        "x": 0,
+                        "y": 0
+                      },
+                      "scaleX": 1,
+                      "scaleY": 1,
+                      "rotationDeg": 0,
+                      "skewXDeg": 0,
+                      "skewYDeg": 0,
+                      "opacity": 1
+                    }
+                  },
+                  {
+                    "id": "current_frame",
+                    "stackOrder": 5,
+                    "startMs": 0,
+                    "durationMs": 3000,
+                    "keyframes": [],
+                    "type": "shape",
+                    "geometry": {
+                      "type": "rectangle",
+                      "width": 560,
+                      "height": 560
+                    },
+                    "fill": {
+                      "type": "solid",
+                      "color": {
+                        "r": 0.8862745098039215,
+                        "g": 0.9098039215686274,
+                        "b": 0.9411764705882353,
+                        "a": 1
+                      }
+                    },
+                    "stroke": null,
+                    "transform2d": {
+                      "position": {
+                        "x": 80,
+                        "y": 330,
+                        "unit": "pixels"
+                      },
+                      "anchor": {
+                        "x": 0,
+                        "y": 0
+                      },
+                      "scaleX": 1,
+                      "scaleY": 1,
+                      "rotationDeg": 0,
+                      "skewXDeg": 0,
+                      "skewYDeg": 0,
+                      "opacity": 1
+                    }
+                  },
+                  {
+                    "id": "current_artwork",
+                    "stackOrder": 6,
+                    "startMs": 0,
+                    "durationMs": 3000,
+                    "keyframes": [],
+                    "type": "media",
+                    "assetId": "$artwork",
+                    "sourceInMs": 0,
+                    "audio": {
+                      "volume": 1,
+                      "muted": true,
+                      "fadeInMs": 0,
+                      "fadeOutMs": 0
+                    },
+                    "transform2d": {
+                      "position": {
+                        "x": 360,
+                        "y": 610,
+                        "unit": "pixels"
+                      },
+                      "anchor": {
+                        "x": 0.5,
+                        "y": 0.5
+                      },
+                      "scaleX": 1,
+                      "scaleY": 1,
+                      "rotationDeg": 0,
+                      "skewXDeg": 0,
+                      "skewYDeg": 0,
+                      "opacity": 1
+                    }
+                  },
+                  {
+                    "id": "current_label",
+                    "stackOrder": 7,
+                    "startMs": 0,
+                    "durationMs": 3000,
+                    "keyframes": [],
+                    "type": "text",
+                    "text": "CURRENT",
+                    "fontSize": 64,
+                    "color": "#ffffff",
+                    "style": {
+                      "alignment": "center",
+                      "layout": {
+                        "bounds": {
+                          "widthPx": 340,
+                          "heightPx": 560
+                        },
+                        "wrap": "word",
+                        "verticalAlignment": "center",
+                        "fit": "shrink"
+                      }
+                    },
+                    "transform2d": {
+                      "position": {
+                        "x": 660,
+                        "y": 330,
+                        "unit": "pixels"
+                      },
+                      "anchor": {
+                        "x": 0,
+                        "y": 0
+                      },
+                      "scaleX": 1,
+                      "scaleY": 1,
+                      "rotationDeg": 0,
+                      "skewXDeg": 0,
+                      "skewYDeg": 0,
+                      "opacity": 1
+                    }
+                  },
+                  {
+                    "id": "redesigned_panel",
+                    "stackOrder": 8,
+                    "startMs": 0,
+                    "durationMs": 3000,
+                    "keyframes": [],
+                    "type": "shape",
+                    "geometry": {
+                      "type": "rectangle",
+                      "width": 960,
+                      "height": 600
+                    },
+                    "fill": {
+                      "type": "solid",
+                      "color": {
+                        "r": 0.11764705882352941,
+                        "g": 0.1607843137254902,
+                        "b": 0.23137254901960785,
+                        "a": 1
+                      }
+                    },
+                    "stroke": null,
+                    "transform2d": {
+                      "position": {
+                        "x": 60,
+                        "y": 930,
+                        "unit": "pixels"
+                      },
+                      "anchor": {
+                        "x": 0,
+                        "y": 0
+                      },
+                      "scaleX": 1,
+                      "scaleY": 1,
+                      "rotationDeg": 0,
+                      "skewXDeg": 0,
+                      "skewYDeg": 0,
+                      "opacity": 1
+                    }
+                  },
+                  {
+                    "id": "redesigned_accent",
+                    "stackOrder": 9,
+                    "startMs": 0,
+                    "durationMs": 3000,
+                    "keyframes": [],
+                    "type": "shape",
+                    "geometry": {
+                      "type": "rectangle",
+                      "width": 960,
+                      "height": 12
+                    },
+                    "fill": {
+                      "type": "solid",
+                      "color": {
+                        "r": 0.9568627450980393,
+                        "g": 0.4470588235294118,
+                        "b": 0.7137254901960784,
+                        "a": 1
+                      }
+                    },
+                    "stroke": null,
+                    "transform2d": {
+                      "position": {
+                        "x": 60,
+                        "y": 930,
+                        "unit": "pixels"
+                      },
+                      "anchor": {
+                        "x": 0,
+                        "y": 0
+                      },
+                      "scaleX": 1,
+                      "scaleY": 1,
+                      "rotationDeg": 0,
+                      "skewXDeg": 0,
+                      "skewYDeg": 0,
+                      "opacity": 1
+                    }
+                  },
+                  {
+                    "id": "redesigned_frame",
+                    "stackOrder": 10,
+                    "startMs": 0,
+                    "durationMs": 3000,
+                    "keyframes": [],
+                    "type": "shape",
+                    "geometry": {
+                      "type": "rectangle",
+                      "width": 560,
+                      "height": 560
+                    },
+                    "fill": {
+                      "type": "solid",
+                      "color": {
+                        "r": 0.8862745098039215,
+                        "g": 0.9098039215686274,
+                        "b": 0.9411764705882353,
+                        "a": 1
+                      }
+                    },
+                    "stroke": null,
+                    "transform2d": {
+                      "position": {
+                        "x": 80,
+                        "y": 950,
+                        "unit": "pixels"
+                      },
+                      "anchor": {
+                        "x": 0,
+                        "y": 0
+                      },
+                      "scaleX": 1,
+                      "scaleY": 1,
+                      "rotationDeg": 0,
+                      "skewXDeg": 0,
+                      "skewYDeg": 0,
+                      "opacity": 1
+                    }
+                  },
+                  {
+                    "id": "redesigned_artwork",
+                    "stackOrder": 11,
+                    "startMs": 0,
+                    "durationMs": 3000,
+                    "keyframes": [],
+                    "type": "media",
+                    "assetId": "$artwork",
+                    "sourceInMs": 0,
+                    "audio": {
+                      "volume": 1,
+                      "muted": true,
+                      "fadeInMs": 0,
+                      "fadeOutMs": 0
+                    },
+                    "transform2d": {
+                      "position": {
+                        "x": 360,
+                        "y": 1230,
+                        "unit": "pixels"
+                      },
+                      "anchor": {
+                        "x": 0.5,
+                        "y": 0.5
+                      },
+                      "scaleX": 1,
+                      "scaleY": 1,
+                      "rotationDeg": 0,
+                      "skewXDeg": 0,
+                      "skewYDeg": 0,
+                      "opacity": 1
+                    }
+                  },
+                  {
+                    "id": "redesigned_label",
+                    "stackOrder": 12,
+                    "startMs": 0,
+                    "durationMs": 3000,
+                    "keyframes": [],
+                    "type": "text",
+                    "text": "REDESIGNED",
+                    "fontSize": 64,
+                    "color": "#ffffff",
+                    "style": {
+                      "alignment": "center",
+                      "layout": {
+                        "bounds": {
+                          "widthPx": 340,
+                          "heightPx": 560
+                        },
+                        "wrap": "word",
+                        "verticalAlignment": "center",
+                        "fit": "shrink"
+                      }
+                    },
+                    "transform2d": {
+                      "position": {
+                        "x": 660,
+                        "y": 950,
+                        "unit": "pixels"
+                      },
+                      "anchor": {
+                        "x": 0,
+                        "y": 0
+                      },
+                      "scaleX": 1,
+                      "scaleY": 1,
+                      "rotationDeg": 0,
+                      "skewXDeg": 0,
+                      "skewYDeg": 0,
+                      "opacity": 1
+                    }
+                  }
+                ]
+              }
+            ],
+            "slots": [],
+            "resultAlias": "comparison"
+          },
+          {
+            "operation": "component_define_slots",
+            "componentId": "@comparison",
+            "slots": [
+              {
+                "id": "heading",
+                "name": "Heading",
+                "kind": "text",
+                "required": true,
+                "defaultValue": {
+                  "type": "text",
+                  "value": "Current vs redesigned"
+                },
+                "binding": {
+                  "targetLayerId": "heading",
+                  "property": "text.document"
+                },
+                "constraints": {
+                  "minLength": 1,
+                  "maxLength": 60
+                }
+              },
+              {
+                "id": "heading_hidden",
+                "name": "Hide heading",
+                "kind": "boolean",
+                "required": false,
+                "defaultValue": {
+                  "type": "boolean",
+                  "value": false
+                },
+                "binding": {
+                  "targetLayerId": "heading",
+                  "property": "visual.hidden"
+                },
+                "constraints": {}
+              },
+              {
+                "id": "current_label",
+                "name": "Current label",
+                "kind": "text",
+                "required": true,
+                "defaultValue": {
+                  "type": "text",
+                  "value": "CURRENT"
+                },
+                "binding": {
+                  "targetLayerId": "current_label",
+                  "property": "text.document"
+                },
+                "constraints": {
+                  "minLength": 1,
+                  "maxLength": 24
+                }
+              },
+              {
+                "id": "current_artwork",
+                "name": "Current artwork",
+                "kind": "asset",
+                "required": true,
+                "defaultValue": {
+                  "type": "asset",
+                  "value": {
+                    "kind": "asset",
+                    "scope": "project",
+                    "id": "$artwork"
+                  }
+                },
+                "binding": {
+                  "targetLayerId": "current_artwork",
+                  "property": "media.asset"
+                },
+                "constraints": {
+                  "assetKinds": [
+                    "image"
+                  ]
+                }
+              },
+              {
+                "id": "current_accent",
+                "name": "Current accent",
+                "kind": "color",
+                "required": false,
+                "defaultValue": {
+                  "type": "color",
+                  "value": "#38bdf8"
+                },
+                "binding": {
+                  "targetLayerId": "current_accent",
+                  "property": "shape.fill.color"
+                },
+                "constraints": {}
+              },
+              {
+                "id": "redesigned_label",
+                "name": "Redesigned label",
+                "kind": "text",
+                "required": true,
+                "defaultValue": {
+                  "type": "text",
+                  "value": "REDESIGNED"
+                },
+                "binding": {
+                  "targetLayerId": "redesigned_label",
+                  "property": "text.document"
+                },
+                "constraints": {
+                  "minLength": 1,
+                  "maxLength": 24
+                }
+              },
+              {
+                "id": "redesigned_artwork",
+                "name": "Redesigned artwork",
+                "kind": "asset",
+                "required": true,
+                "defaultValue": {
+                  "type": "asset",
+                  "value": {
+                    "kind": "asset",
+                    "scope": "project",
+                    "id": "$artwork"
+                  }
+                },
+                "binding": {
+                  "targetLayerId": "redesigned_artwork",
+                  "property": "media.asset"
+                },
+                "constraints": {
+                  "assetKinds": [
+                    "image"
+                  ]
+                }
+              },
+              {
+                "id": "redesigned_accent",
+                "name": "Redesigned accent",
+                "kind": "color",
+                "required": false,
+                "defaultValue": {
+                  "type": "color",
+                  "value": "#f472b6"
+                },
+                "binding": {
+                  "targetLayerId": "redesigned_accent",
+                  "property": "shape.fill.color"
+                },
+                "constraints": {}
+              },
+              {
+                "id": "background_color",
+                "name": "Background color",
+                "kind": "color",
+                "required": false,
+                "defaultValue": {
+                  "type": "color",
+                  "value": "#0f172a"
+                },
+                "binding": {
+                  "targetLayerId": "background",
+                  "property": "shape.fill.color"
+                },
+                "constraints": {}
+              },
+              {
+                "id": "divider_color",
+                "name": "Divider color",
+                "kind": "color",
+                "required": false,
+                "defaultValue": {
+                  "type": "color",
+                  "value": "#94a3b8"
+                },
+                "binding": {
+                  "targetLayerId": "divider",
+                  "property": "shape.fill.color"
+                },
+                "constraints": {}
+              }
+            ]
+          },
+          {
+            "operation": "add_component_instance",
+            "trackId": "$overlay",
+            "componentId": "@comparison",
+            "startMs": 0,
+            "durationMs": 3000,
+            "trimStartMs": 0,
+            "timeScale": 1,
+            "transform": {
+              "positionX": 0,
+              "positionY": 0,
+              "scale": 1,
+              "opacity": 1
+            },
+            "slotValues": {
+              "current_artwork": {
+                "type": "asset",
+                "value": {
+                  "kind": "asset",
+                  "scope": "project",
+                  "id": "$artwork"
+                }
+              },
+              "redesigned_artwork": {
+                "type": "asset",
+                "value": {
+                  "kind": "asset",
+                  "scope": "project",
+                  "id": "$artwork_alt"
+                }
+              }
+            },
+            "resultAlias": "comparison_scene"
+          }
+        ]
+      }
+    },
+    "verdict": {
+      "landscape": {
+        "canvas": {
+          "width": 1920,
+          "height": 1080,
+          "fps": 30
+        },
+        "operations": [
+          {
+            "operation": "component_create",
+            "name": "Native verdict landscape v1",
+            "width": 1920,
+            "height": 1080,
+            "durationMs": 3000,
+            "tracks": [
+              {
+                "id": "scene_layers",
+                "name": "verdict layers",
+                "trackType": "overlay",
+                "items": [
+                  {
+                    "id": "background",
+                    "stackOrder": 0,
+                    "startMs": 0,
+                    "durationMs": 3000,
+                    "keyframes": [],
+                    "type": "shape",
+                    "geometry": {
+                      "type": "rectangle",
+                      "width": 1920,
+                      "height": 1080
+                    },
+                    "fill": {
+                      "type": "solid",
+                      "color": {
+                        "r": 0.06666666666666667,
+                        "g": 0.09411764705882353,
+                        "b": 0.15294117647058825,
+                        "a": 1
+                      }
+                    },
+                    "stroke": null,
+                    "transform2d": {
+                      "position": {
+                        "x": 0,
+                        "y": 0,
+                        "unit": "pixels"
+                      },
+                      "anchor": {
+                        "x": 0,
+                        "y": 0
+                      },
+                      "scaleX": 1,
+                      "scaleY": 1,
+                      "rotationDeg": 0,
+                      "skewXDeg": 0,
+                      "skewYDeg": 0,
+                      "opacity": 1
+                    }
+                  },
+                  {
+                    "id": "panel",
+                    "stackOrder": 1,
+                    "startMs": 0,
+                    "durationMs": 3000,
+                    "keyframes": [],
+                    "type": "shape",
+                    "geometry": {
+                      "type": "rectangle",
+                      "width": 1100,
+                      "height": 840
+                    },
+                    "fill": {
+                      "type": "solid",
+                      "color": {
+                        "r": 0.12156862745098039,
+                        "g": 0.1607843137254902,
+                        "b": 0.21568627450980393,
+                        "a": 1
+                      }
+                    },
+                    "stroke": null,
+                    "transform2d": {
+                      "position": {
+                        "x": 96,
+                        "y": 120,
+                        "unit": "pixels"
+                      },
+                      "anchor": {
+                        "x": 0,
+                        "y": 0
+                      },
+                      "scaleX": 1,
+                      "scaleY": 1,
+                      "rotationDeg": 0,
+                      "skewXDeg": 0,
+                      "skewYDeg": 0,
+                      "opacity": 1
+                    }
+                  },
+                  {
+                    "id": "verdict",
+                    "stackOrder": 2,
+                    "startMs": 0,
+                    "durationMs": 3000,
+                    "keyframes": [],
+                    "type": "text",
+                    "text": "Verdict: the redesign wins",
+                    "fontSize": 88,
+                    "color": "#ffffff",
+                    "style": {
+                      "alignment": "center",
+                      "layout": {
+                        "bounds": {
+                          "widthPx": 1020,
+                          "heightPx": 520
+                        },
+                        "wrap": "word",
+                        "verticalAlignment": "center",
+                        "fit": "shrink"
+                      }
+                    },
+                    "transform2d": {
+                      "position": {
+                        "x": 136,
+                        "y": 200,
+                        "unit": "pixels"
+                      },
+                      "anchor": {
+                        "x": 0,
+                        "y": 0
+                      },
+                      "scaleX": 1,
+                      "scaleY": 1,
+                      "rotationDeg": 0,
+                      "skewXDeg": 0,
+                      "skewYDeg": 0,
+                      "opacity": 1
+                    }
+                  },
+                  {
+                    "id": "cta",
+                    "stackOrder": 3,
+                    "startMs": 0,
+                    "durationMs": 3000,
+                    "keyframes": [],
+                    "type": "text",
+                    "text": "Subscribe for more",
+                    "fontSize": 56,
+                    "color": "#111827",
+                    "style": {
+                      "alignment": "center",
+                      "layout": {
+                        "bounds": {
+                          "widthPx": 940,
+                          "heightPx": 140
+                        },
+                        "wrap": "word",
+                        "verticalAlignment": "center",
+                        "fit": "shrink",
+                        "backgroundCornerRadiusPx": 40
+                      },
+                      "backgroundColor": "#facc15",
+                      "backgroundOpacity": 1,
+                      "padding": {
+                        "top": 16,
+                        "right": 32,
+                        "bottom": 16,
+                        "left": 32
+                      }
+                    },
+                    "transform2d": {
+                      "position": {
+                        "x": 176,
+                        "y": 760,
+                        "unit": "pixels"
+                      },
+                      "anchor": {
+                        "x": 0,
+                        "y": 0
+                      },
+                      "scaleX": 1,
+                      "scaleY": 1,
+                      "rotationDeg": 0,
+                      "skewXDeg": 0,
+                      "skewYDeg": 0,
+                      "opacity": 1
+                    }
+                  },
+                  {
+                    "id": "artwork_frame",
+                    "stackOrder": 4,
+                    "startMs": 0,
+                    "durationMs": 3000,
+                    "keyframes": [],
+                    "type": "shape",
+                    "geometry": {
+                      "type": "rectangle",
+                      "width": 560,
+                      "height": 560
+                    },
+                    "fill": {
+                      "type": "solid",
+                      "color": {
+                        "r": 0.9764705882352941,
+                        "g": 0.9803921568627451,
+                        "b": 0.984313725490196,
+                        "a": 1
+                      }
+                    },
+                    "stroke": null,
+                    "transform2d": {
+                      "position": {
+                        "x": 1264,
+                        "y": 260,
+                        "unit": "pixels"
+                      },
+                      "anchor": {
+                        "x": 0,
+                        "y": 0
+                      },
+                      "scaleX": 1,
+                      "scaleY": 1,
+                      "rotationDeg": 0,
+                      "skewXDeg": 0,
+                      "skewYDeg": 0,
+                      "opacity": 1
+                    }
+                  },
+                  {
+                    "id": "artwork",
+                    "stackOrder": 5,
+                    "startMs": 0,
+                    "durationMs": 3000,
+                    "keyframes": [],
+                    "type": "media",
+                    "assetId": "$artwork",
+                    "sourceInMs": 0,
+                    "audio": {
+                      "volume": 1,
+                      "muted": true,
+                      "fadeInMs": 0,
+                      "fadeOutMs": 0
+                    },
+                    "transform2d": {
+                      "position": {
+                        "x": 1544,
+                        "y": 540,
+                        "unit": "pixels"
+                      },
+                      "anchor": {
+                        "x": 0.5,
+                        "y": 0.5
+                      },
+                      "scaleX": 1,
+                      "scaleY": 1,
+                      "rotationDeg": 0,
+                      "skewXDeg": 0,
+                      "skewYDeg": 0,
+                      "opacity": 1
+                    }
+                  }
+                ]
+              }
+            ],
+            "slots": [],
+            "resultAlias": "verdict"
+          },
+          {
+            "operation": "component_define_slots",
+            "componentId": "@verdict",
+            "slots": [
+              {
+                "id": "verdict",
+                "name": "Verdict",
+                "kind": "text",
+                "required": true,
+                "defaultValue": {
+                  "type": "text",
+                  "value": "Verdict: the redesign wins"
+                },
+                "binding": {
+                  "targetLayerId": "verdict",
+                  "property": "text.document"
+                },
+                "constraints": {
+                  "minLength": 1,
+                  "maxLength": 120
+                }
+              },
+              {
+                "id": "cta",
+                "name": "Call to action",
+                "kind": "text",
+                "required": true,
+                "defaultValue": {
+                  "type": "text",
+                  "value": "Subscribe for more"
+                },
+                "binding": {
+                  "targetLayerId": "cta",
+                  "property": "text.document"
+                },
+                "constraints": {
+                  "minLength": 1,
+                  "maxLength": 40
+                }
+              },
+              {
+                "id": "cta_hidden",
+                "name": "Hide call to action",
+                "kind": "boolean",
+                "required": false,
+                "defaultValue": {
+                  "type": "boolean",
+                  "value": false
+                },
+                "binding": {
+                  "targetLayerId": "cta",
+                  "property": "visual.hidden"
+                },
+                "constraints": {}
+              },
+              {
+                "id": "artwork",
+                "name": "Artwork",
+                "kind": "asset",
+                "required": true,
+                "defaultValue": {
+                  "type": "asset",
+                  "value": {
+                    "kind": "asset",
+                    "scope": "project",
+                    "id": "$artwork"
+                  }
+                },
+                "binding": {
+                  "targetLayerId": "artwork",
+                  "property": "media.asset"
+                },
+                "constraints": {
+                  "assetKinds": [
+                    "image"
+                  ]
+                }
+              },
+              {
+                "id": "background_color",
+                "name": "Background color",
+                "kind": "color",
+                "required": false,
+                "defaultValue": {
+                  "type": "color",
+                  "value": "#111827"
+                },
+                "binding": {
+                  "targetLayerId": "background",
+                  "property": "shape.fill.color"
+                },
+                "constraints": {}
+              },
+              {
+                "id": "panel_color",
+                "name": "Panel color",
+                "kind": "color",
+                "required": false,
+                "defaultValue": {
+                  "type": "color",
+                  "value": "#1f2937"
+                },
+                "binding": {
+                  "targetLayerId": "panel",
+                  "property": "shape.fill.color"
+                },
+                "constraints": {}
+              },
+              {
+                "id": "frame_color",
+                "name": "Frame color",
+                "kind": "color",
+                "required": false,
+                "defaultValue": {
+                  "type": "color",
+                  "value": "#f9fafb"
+                },
+                "binding": {
+                  "targetLayerId": "artwork_frame",
+                  "property": "shape.fill.color"
+                },
+                "constraints": {}
+              },
+              {
+                "id": "text_color",
+                "name": "Verdict text color",
+                "kind": "color",
+                "required": false,
+                "defaultValue": {
+                  "type": "color",
+                  "value": "#ffffff"
+                },
+                "binding": {
+                  "targetLayerId": "verdict",
+                  "property": "text.color"
+                },
+                "constraints": {}
+              },
+              {
+                "id": "cta_color",
+                "name": "Call to action text color",
+                "kind": "color",
+                "required": false,
+                "defaultValue": {
+                  "type": "color",
+                  "value": "#111827"
+                },
+                "binding": {
+                  "targetLayerId": "cta",
+                  "property": "text.color"
+                },
+                "constraints": {}
+              }
+            ]
+          },
+          {
+            "operation": "add_component_instance",
+            "trackId": "$overlay",
+            "componentId": "@verdict",
+            "startMs": 0,
+            "durationMs": 3000,
+            "trimStartMs": 0,
+            "timeScale": 1,
+            "transform": {
+              "positionX": 0,
+              "positionY": 0,
+              "scale": 1,
+              "opacity": 1
+            },
+            "slotValues": {},
+            "resultAlias": "verdict_scene"
+          }
+        ]
+      },
+      "short": {
+        "canvas": {
+          "width": 1080,
+          "height": 1920,
+          "fps": 30
+        },
+        "operations": [
+          {
+            "operation": "component_create",
+            "name": "Native verdict short v1",
+            "width": 1080,
+            "height": 1920,
+            "durationMs": 3000,
+            "tracks": [
+              {
+                "id": "scene_layers",
+                "name": "verdict layers",
+                "trackType": "overlay",
+                "items": [
+                  {
+                    "id": "background",
+                    "stackOrder": 0,
+                    "startMs": 0,
+                    "durationMs": 3000,
+                    "keyframes": [],
+                    "type": "shape",
+                    "geometry": {
+                      "type": "rectangle",
+                      "width": 1080,
+                      "height": 1920
+                    },
+                    "fill": {
+                      "type": "solid",
+                      "color": {
+                        "r": 0.06666666666666667,
+                        "g": 0.09411764705882353,
+                        "b": 0.15294117647058825,
+                        "a": 1
+                      }
+                    },
+                    "stroke": null,
+                    "transform2d": {
+                      "position": {
+                        "x": 0,
+                        "y": 0,
+                        "unit": "pixels"
+                      },
+                      "anchor": {
+                        "x": 0,
+                        "y": 0
+                      },
+                      "scaleX": 1,
+                      "scaleY": 1,
+                      "rotationDeg": 0,
+                      "skewXDeg": 0,
+                      "skewYDeg": 0,
+                      "opacity": 1
+                    }
+                  },
+                  {
+                    "id": "artwork_frame",
+                    "stackOrder": 1,
+                    "startMs": 0,
+                    "durationMs": 3000,
+                    "keyframes": [],
+                    "type": "shape",
+                    "geometry": {
+                      "type": "rectangle",
+                      "width": 560,
+                      "height": 560
+                    },
+                    "fill": {
+                      "type": "solid",
+                      "color": {
+                        "r": 0.9764705882352941,
+                        "g": 0.9803921568627451,
+                        "b": 0.984313725490196,
+                        "a": 1
+                      }
+                    },
+                    "stroke": null,
+                    "transform2d": {
+                      "position": {
+                        "x": 260,
+                        "y": 240,
+                        "unit": "pixels"
+                      },
+                      "anchor": {
+                        "x": 0,
+                        "y": 0
+                      },
+                      "scaleX": 1,
+                      "scaleY": 1,
+                      "rotationDeg": 0,
+                      "skewXDeg": 0,
+                      "skewYDeg": 0,
+                      "opacity": 1
+                    }
+                  },
+                  {
+                    "id": "artwork",
+                    "stackOrder": 2,
+                    "startMs": 0,
+                    "durationMs": 3000,
+                    "keyframes": [],
+                    "type": "media",
+                    "assetId": "$artwork",
+                    "sourceInMs": 0,
+                    "audio": {
+                      "volume": 1,
+                      "muted": true,
+                      "fadeInMs": 0,
+                      "fadeOutMs": 0
+                    },
+                    "transform2d": {
+                      "position": {
+                        "x": 540,
+                        "y": 520,
+                        "unit": "pixels"
+                      },
+                      "anchor": {
+                        "x": 0.5,
+                        "y": 0.5
+                      },
+                      "scaleX": 1,
+                      "scaleY": 1,
+                      "rotationDeg": 0,
+                      "skewXDeg": 0,
+                      "skewYDeg": 0,
+                      "opacity": 1
+                    }
+                  },
+                  {
+                    "id": "panel",
+                    "stackOrder": 3,
+                    "startMs": 0,
+                    "durationMs": 3000,
+                    "keyframes": [],
+                    "type": "shape",
+                    "geometry": {
+                      "type": "rectangle",
+                      "width": 960,
+                      "height": 700
+                    },
+                    "fill": {
+                      "type": "solid",
+                      "color": {
+                        "r": 0.12156862745098039,
+                        "g": 0.1607843137254902,
+                        "b": 0.21568627450980393,
+                        "a": 1
+                      }
+                    },
+                    "stroke": null,
+                    "transform2d": {
+                      "position": {
+                        "x": 60,
+                        "y": 840,
+                        "unit": "pixels"
+                      },
+                      "anchor": {
+                        "x": 0,
+                        "y": 0
+                      },
+                      "scaleX": 1,
+                      "scaleY": 1,
+                      "rotationDeg": 0,
+                      "skewXDeg": 0,
+                      "skewYDeg": 0,
+                      "opacity": 1
+                    }
+                  },
+                  {
+                    "id": "verdict",
+                    "stackOrder": 4,
+                    "startMs": 0,
+                    "durationMs": 3000,
+                    "keyframes": [],
+                    "type": "text",
+                    "text": "Verdict: the redesign wins",
+                    "fontSize": 80,
+                    "color": "#ffffff",
+                    "style": {
+                      "alignment": "center",
+                      "layout": {
+                        "bounds": {
+                          "widthPx": 880,
+                          "heightPx": 420
+                        },
+                        "wrap": "word",
+                        "verticalAlignment": "center",
+                        "fit": "shrink"
+                      }
+                    },
+                    "transform2d": {
+                      "position": {
+                        "x": 100,
+                        "y": 880,
+                        "unit": "pixels"
+                      },
+                      "anchor": {
+                        "x": 0,
+                        "y": 0
+                      },
+                      "scaleX": 1,
+                      "scaleY": 1,
+                      "rotationDeg": 0,
+                      "skewXDeg": 0,
+                      "skewYDeg": 0,
+                      "opacity": 1
+                    }
+                  },
+                  {
+                    "id": "cta",
+                    "stackOrder": 5,
+                    "startMs": 0,
+                    "durationMs": 3000,
+                    "keyframes": [],
+                    "type": "text",
+                    "text": "Subscribe for more",
+                    "fontSize": 52,
+                    "color": "#111827",
+                    "style": {
+                      "alignment": "center",
+                      "layout": {
+                        "bounds": {
+                          "widthPx": 840,
+                          "heightPx": 160
+                        },
+                        "wrap": "word",
+                        "verticalAlignment": "center",
+                        "fit": "shrink",
+                        "backgroundCornerRadiusPx": 40
+                      },
+                      "backgroundColor": "#facc15",
+                      "backgroundOpacity": 1,
+                      "padding": {
+                        "top": 16,
+                        "right": 32,
+                        "bottom": 16,
+                        "left": 32
+                      }
+                    },
+                    "transform2d": {
+                      "position": {
+                        "x": 120,
+                        "y": 1340,
+                        "unit": "pixels"
+                      },
+                      "anchor": {
+                        "x": 0,
+                        "y": 0
+                      },
+                      "scaleX": 1,
+                      "scaleY": 1,
+                      "rotationDeg": 0,
+                      "skewXDeg": 0,
+                      "skewYDeg": 0,
+                      "opacity": 1
+                    }
+                  }
+                ]
+              }
+            ],
+            "slots": [],
+            "resultAlias": "verdict"
+          },
+          {
+            "operation": "component_define_slots",
+            "componentId": "@verdict",
+            "slots": [
+              {
+                "id": "verdict",
+                "name": "Verdict",
+                "kind": "text",
+                "required": true,
+                "defaultValue": {
+                  "type": "text",
+                  "value": "Verdict: the redesign wins"
+                },
+                "binding": {
+                  "targetLayerId": "verdict",
+                  "property": "text.document"
+                },
+                "constraints": {
+                  "minLength": 1,
+                  "maxLength": 120
+                }
+              },
+              {
+                "id": "cta",
+                "name": "Call to action",
+                "kind": "text",
+                "required": true,
+                "defaultValue": {
+                  "type": "text",
+                  "value": "Subscribe for more"
+                },
+                "binding": {
+                  "targetLayerId": "cta",
+                  "property": "text.document"
+                },
+                "constraints": {
+                  "minLength": 1,
+                  "maxLength": 40
+                }
+              },
+              {
+                "id": "cta_hidden",
+                "name": "Hide call to action",
+                "kind": "boolean",
+                "required": false,
+                "defaultValue": {
+                  "type": "boolean",
+                  "value": false
+                },
+                "binding": {
+                  "targetLayerId": "cta",
+                  "property": "visual.hidden"
+                },
+                "constraints": {}
+              },
+              {
+                "id": "artwork",
+                "name": "Artwork",
+                "kind": "asset",
+                "required": true,
+                "defaultValue": {
+                  "type": "asset",
+                  "value": {
+                    "kind": "asset",
+                    "scope": "project",
+                    "id": "$artwork"
+                  }
+                },
+                "binding": {
+                  "targetLayerId": "artwork",
+                  "property": "media.asset"
+                },
+                "constraints": {
+                  "assetKinds": [
+                    "image"
+                  ]
+                }
+              },
+              {
+                "id": "background_color",
+                "name": "Background color",
+                "kind": "color",
+                "required": false,
+                "defaultValue": {
+                  "type": "color",
+                  "value": "#111827"
+                },
+                "binding": {
+                  "targetLayerId": "background",
+                  "property": "shape.fill.color"
+                },
+                "constraints": {}
+              },
+              {
+                "id": "panel_color",
+                "name": "Panel color",
+                "kind": "color",
+                "required": false,
+                "defaultValue": {
+                  "type": "color",
+                  "value": "#1f2937"
+                },
+                "binding": {
+                  "targetLayerId": "panel",
+                  "property": "shape.fill.color"
+                },
+                "constraints": {}
+              },
+              {
+                "id": "frame_color",
+                "name": "Frame color",
+                "kind": "color",
+                "required": false,
+                "defaultValue": {
+                  "type": "color",
+                  "value": "#f9fafb"
+                },
+                "binding": {
+                  "targetLayerId": "artwork_frame",
+                  "property": "shape.fill.color"
+                },
+                "constraints": {}
+              },
+              {
+                "id": "text_color",
+                "name": "Verdict text color",
+                "kind": "color",
+                "required": false,
+                "defaultValue": {
+                  "type": "color",
+                  "value": "#ffffff"
+                },
+                "binding": {
+                  "targetLayerId": "verdict",
+                  "property": "text.color"
+                },
+                "constraints": {}
+              },
+              {
+                "id": "cta_color",
+                "name": "Call to action text color",
+                "kind": "color",
+                "required": false,
+                "defaultValue": {
+                  "type": "color",
+                  "value": "#111827"
+                },
+                "binding": {
+                  "targetLayerId": "cta",
+                  "property": "text.color"
+                },
+                "constraints": {}
+              }
+            ]
+          },
+          {
+            "operation": "add_component_instance",
+            "trackId": "$overlay",
+            "componentId": "@verdict",
+            "startMs": 0,
+            "durationMs": 3000,
+            "trimStartMs": 0,
+            "timeScale": 1,
+            "transform": {
+              "positionX": 0,
+              "positionY": 0,
+              "scale": 1,
+              "opacity": 1
+            },
+            "slotValues": {},
+            "resultAlias": "verdict_scene"
+          }
+        ]
+      }
+    }
+  }
+}

@@ -1,6 +1,8 @@
 //! Bounded local raster effects and sampled visual resources.
 use super::{ArtifactIo, GRAPH_BUILD_STAGE, PreparedRenderResources};
+mod frame_reuse;
 mod group_compositing;
+mod row_bands;
 use crate::evaluated_scene::{EvaluatedScene, EvaluatedVisualSource, extended_visual};
 use crate::render_plan::{MediaInputRequest, RenderIntent};
 use crate::{CoreError, ErrorCode, MediaCrop, MediaType, VisualEffect};
@@ -62,12 +64,16 @@ struct Raster {
     height: usize,
     pixels: Vec<[f32; 4]>,
 }
+fn raster_pixel_count(width: usize, height: usize) -> Result<usize, CoreError> {
+    width
+        .checked_mul(height)
+        .filter(|n| *n <= MAX_PIXELS && width <= 16384 && height <= 16384)
+        .ok_or_else(|| invalid("effect raster exceeds limits"))
+}
+
 impl Raster {
     fn empty(width: usize, height: usize) -> Result<Self, CoreError> {
-        let count = width
-            .checked_mul(height)
-            .filter(|n| *n <= MAX_PIXELS && width <= 16384 && height <= 16384)
-            .ok_or_else(|| invalid("effect raster exceeds limits"))?;
+        let count = raster_pixel_count(width, height)?;
         let mut pixels = Vec::new();
         pixels
             .try_reserve_exact(count)
@@ -81,20 +87,33 @@ impl Raster {
     }
     fn rgba(width: usize, height: usize, bytes: &[u8]) -> Result<Self, CoreError> {
         let mut raster = Self::empty(width, height)?;
-        if bytes.len() != width * height * 4 {
+        raster.load_rgba(bytes)?;
+        Ok(raster)
+    }
+    /// Replaces every pixel with the premultiplied linear value of `bytes`.
+    fn load_rgba(&mut self, bytes: &[u8]) -> Result<(), CoreError> {
+        if bytes.len() != self.width * self.height * 4 {
             return Err(invalid("decoded raster size mismatch"));
         }
         let transfer = &*BYTE_TO_LINEAR;
-        for (pixel, bytes) in raster.pixels.iter_mut().zip(bytes.as_chunks::<4>().0) {
-            let a = f64::from(bytes[3]) / 255.0;
-            *pixel = [
-                (transfer[usize::from(bytes[0])] * a) as f32,
-                (transfer[usize::from(bytes[1])] * a) as f32,
-                (transfer[usize::from(bytes[2])] * a) as f32,
-                a as f32,
-            ];
-        }
-        Ok(raster)
+        row_bands::for_each_paired_band(
+            bytes.as_chunks::<4>().0,
+            &mut self.pixels,
+            self.width,
+            1,
+            |bytes, pixels| {
+                for (pixel, bytes) in pixels.iter_mut().zip(bytes) {
+                    let a = f64::from(bytes[3]) / 255.0;
+                    *pixel = [
+                        (transfer[usize::from(bytes[0])] * a) as f32,
+                        (transfer[usize::from(bytes[1])] * a) as f32,
+                        (transfer[usize::from(bytes[2])] * a) as f32,
+                        a as f32,
+                    ];
+                }
+            },
+        );
+        Ok(())
     }
     fn pam(bytes: &[u8]) -> Result<Self, CoreError> {
         let end = bytes
@@ -262,44 +281,18 @@ impl Raster {
         {
             return Err(invalid("composition raster bounds differ"));
         }
-        for y in 0..source.height {
-            let start = (top + y) * self.width + left;
-            for (destination, source) in self.pixels[start..start + source.width]
-                .iter_mut()
-                .zip(&source.pixels[y * source.width..(y + 1) * source.width])
-            {
-                let mut source = *source;
-                let alpha = source[3];
-                if !alpha.is_finite()
-                    || !(-1e-6..=1.0 + 1e-6).contains(&alpha)
-                    || source[..3]
-                        .iter()
-                        .any(|v| !v.is_finite() || *v < -1e-6 || *v > alpha + 1e-6)
-                {
-                    return Err(invalid("invalid premultiplied source pixel"));
-                }
-                source[3] = alpha.clamp(0.0, 1.0);
-                for c in 0..3 {
-                    source[c] = source[c].clamp(0.0, source[3]);
-                }
-                for c in 0..4 {
-                    destination[c] = source[c] + destination[c] * (1.0 - source[3]);
-                }
-                let alpha = destination[3];
-                if !alpha.is_finite()
-                    || !(-1e-6..=1.0 + 1e-6).contains(&alpha)
-                    || destination[..3]
-                        .iter()
-                        .any(|v| !v.is_finite() || *v < -1e-6 || *v > alpha + 1e-6)
-                {
-                    return Err(invalid("non-finite or invalid premultiplied composition"));
-                }
-                destination[3] = alpha.clamp(0.0, 1.0);
-                for c in 0..3 {
-                    destination[c] = destination[c].clamp(0.0, destination[3]);
-                }
+        let width = self.width;
+        let rows = &mut self.pixels[top * width..(top + source.height) * width];
+        row_bands::try_for_each_band::<_, CoreError>(rows, width, 1, |first_row, band| {
+            for (row, destination_row) in band.chunks_exact_mut(width).enumerate() {
+                let y = first_row + row;
+                source_over_row(
+                    &mut destination_row[left..left + source.width],
+                    &source.pixels[y * source.width..(y + 1) * source.width],
+                )?;
             }
-        }
+            Ok(())
+        })?;
         Ok(())
     }
     #[cfg(test)]
@@ -307,26 +300,88 @@ impl Raster {
         self.source_over_at(source, 0, 0)
     }
     fn pam_bytes(&self) -> Vec<u8> {
-        let mut bytes = format!(
+        let header = format!(
             "P7\nWIDTH {}\nHEIGHT {}\nDEPTH 4\nMAXVAL 255\nTUPLTYPE RGB_ALPHA\nENDHDR\n",
             self.width, self.height
         )
         .into_bytes();
-        bytes.reserve(self.width * self.height * 4);
-        for p in &self.pixels {
-            let a = f64::from(p[3]).clamp(0.0, 1.0);
-            for c in &p[..3] {
-                let v = if a == 0.0 {
-                    0.0
-                } else {
-                    srgb((f64::from(*c) / a).clamp(0.0, 1.0))
-                };
-                bytes.push((v * 255.0).round() as u8);
-            }
-            bytes.push((a * 255.0).round() as u8);
-        }
+        let mut bytes = vec![0_u8; header.len() + self.width * self.height * 4];
+        bytes[..header.len()].copy_from_slice(&header);
+        row_bands::for_each_paired_band(
+            &self.pixels,
+            &mut bytes[header.len()..],
+            self.width,
+            4,
+            |pixels, out| {
+                // Adjacent pixels are frequently identical (flat fills); the
+                // conversion is a pure function of the pixel, so reusing the
+                // previous result is exact.
+                let mut previous: Option<([f32; 4], [u8; 4])> = None;
+                for (p, out) in pixels.iter().zip(out.as_chunks_mut::<4>().0) {
+                    *out = match previous {
+                        Some((pixel, encoded)) if pixel == *p => encoded,
+                        _ => {
+                            let encoded = pam_pixel(p);
+                            previous = Some((*p, encoded));
+                            encoded
+                        }
+                    };
+                }
+            },
+        );
         bytes
     }
+}
+
+fn source_over_row(destination: &mut [[f32; 4]], source: &[[f32; 4]]) -> Result<(), CoreError> {
+    for (destination, source) in destination.iter_mut().zip(source) {
+        let mut source = *source;
+        let alpha = source[3];
+        if !alpha.is_finite()
+            || !(-1e-6..=1.0 + 1e-6).contains(&alpha)
+            || source[..3]
+                .iter()
+                .any(|v| !v.is_finite() || *v < -1e-6 || *v > alpha + 1e-6)
+        {
+            return Err(invalid("invalid premultiplied source pixel"));
+        }
+        source[3] = alpha.clamp(0.0, 1.0);
+        for c in 0..3 {
+            source[c] = source[c].clamp(0.0, source[3]);
+        }
+        for c in 0..4 {
+            destination[c] = source[c] + destination[c] * (1.0 - source[3]);
+        }
+        let alpha = destination[3];
+        if !alpha.is_finite()
+            || !(-1e-6..=1.0 + 1e-6).contains(&alpha)
+            || destination[..3]
+                .iter()
+                .any(|v| !v.is_finite() || *v < -1e-6 || *v > alpha + 1e-6)
+        {
+            return Err(invalid("non-finite or invalid premultiplied composition"));
+        }
+        destination[3] = alpha.clamp(0.0, 1.0);
+        for c in 0..3 {
+            destination[c] = destination[c].clamp(0.0, destination[3]);
+        }
+    }
+    Ok(())
+}
+
+fn pam_pixel(p: &[f32; 4]) -> [u8; 4] {
+    let a = f64::from(p[3]).clamp(0.0, 1.0);
+    let mut encoded = [0_u8; 4];
+    for (out, c) in encoded.iter_mut().zip(&p[..3]) {
+        let v = if a == 0.0 {
+            0.0
+        } else {
+            srgb((f64::from(*c) / a).clamp(0.0, 1.0))
+        };
+        *out = (v * 255.0).round() as u8;
+    }
+    encoded[3] = (a * 255.0).round() as u8;
+    encoded
 }
 
 fn support(effects: &[VisualEffect], density: f64) -> usize {
@@ -644,6 +699,38 @@ fn particle_overlay(raster: &mut Raster, sample: ParticleSample) -> Result<(), C
     Ok(())
 }
 
+/// Composition memory left for retained reuse buffers while `sampled` is
+/// drawn: the ceiling minus the layer's certified live composition bytes,
+/// computed from the same facts certification uses. Unknown facts leave no
+/// headroom.
+fn layer_reuse_headroom(
+    layer: &crate::evaluated_scene::EvaluatedVisualLayer,
+    sampled: &crate::evaluated_scene::EvaluatedVisualLayer,
+    effects: &[VisualEffect],
+    canvas: (u32, u32),
+) -> u64 {
+    let (size, density) = match &sampled.source {
+        EvaluatedVisualSource::Shape(shape) => (Some(shape.size), shape.density),
+        _ => (sampled.source_size, 1.0),
+    };
+    size.and_then(|size| {
+        extended_visual::particle_source_domain(layer, sampled, effects, size).ok()
+    })
+    .and_then(|domain| {
+        crate::evaluated_scene::extended_visual::composition_memory_bytes(
+            canvas,
+            domain.size,
+            effects,
+            density,
+        )
+        .ok()
+        .flatten()
+    })
+    .map_or(0, |bytes| {
+        crate::evaluated_scene::extended_visual::MAX_COMPOSITION_BYTES.saturating_sub(bytes)
+    })
+}
+
 fn sample_times(scene: &EvaluatedScene, intent: RenderIntent) -> (u64, u64, bool) {
     match intent {
         RenderIntent::Frame { at_ms } => (at_ms, at_ms + 1, true),
@@ -766,10 +853,29 @@ pub(crate) fn prepare(
         .iter()
         .any(|l| l.extended.as_ref().is_some_and(|v| !v.masks.is_empty()));
     let mut completed_frames = 0_u64;
+    // Retention is reclaimed against the certified per-layer composition
+    // memory below. Mask, matte and group scenes certify additional program
+    // memory, so they keep the non-retaining behavior.
+    let reuse = frame_reuse::FrameReuse::new(
+        !frame
+            && !scene_has_masks
+            && scene.composition_resources.is_none()
+            && scene
+                .aggregates
+                .as_ref()
+                .is_none_or(|graph| graph.nodes.is_empty()),
+    );
+    let max_composition_bytes = crate::evaluated_scene::extended_visual::MAX_COMPOSITION_BYTES;
+    let frame_headroom = max_composition_bytes.saturating_sub(
+        crate::evaluated_scene::extended_visual::composition_memory_bytes(canvas, (1, 1), &[], 1.0)
+            .ok()
+            .flatten()
+            .unwrap_or(max_composition_bytes),
+    );
     let mut produce = |n: u64| {
         let at = start + n * 1000 / u64::from(fps);
-        let mut composed = Raster::empty(canvas.0 as usize, canvas.1 as usize)?;
-        composed.pixels.fill([0.0, 0.0, 0.0, 1.0]);
+        let mut composed =
+            reuse.take(canvas.0 as usize, canvas.1 as usize, [0.0, 0.0, 0.0, 1.0])?;
         let mut mask_work = crate::evaluated_scene::masks::MaskFrameBudget::default();
         let mut mask_segments = std::collections::HashMap::<u64, usize>::new();
         let mut counted_occurrences = std::collections::HashSet::new();
@@ -802,6 +908,11 @@ pub(crate) fn prepare(
                 original.visible_at(at)
             };
             let (mut sampled, crop, effect_stack) = extended_visual::sample(layer, at)?;
+            if visible {
+                // Reclaim retained reuse buffers before this layer allocates,
+                // keeping them within the headroom its certification leaves.
+                reuse.fit_within(layer_reuse_headroom(layer, &sampled, &effect_stack, canvas));
+            }
             let result = if !visible {
                 (Raster::empty(1, 1)?, 0, 0, 1.0f32)
             } else {
@@ -823,7 +934,6 @@ pub(crate) fn prepare(
                     EvaluatedVisualSource::SolidColor { color }
                     | EvaluatedVisualSource::Rectangle { color, .. } => {
                         let size = sampled.source_size.unwrap_or(canvas);
-                        let mut raster = Raster::empty(size.0 as usize, size.1 as usize)?;
                         let rgb = [
                             u8::from_str_radix(&color[1..3], 16).unwrap(),
                             u8::from_str_radix(&color[3..5], 16).unwrap(),
@@ -835,8 +945,7 @@ pub(crate) fn prepare(
                             linear(rgb[2] as f64 / 255.0) as f32,
                             1.0,
                         ];
-                        raster.pixels.fill(pixel);
-                        (raster, 1.0)
+                        (reuse.take(size.0 as usize, size.1 as usize, pixel)?, 1.0)
                     }
                     EvaluatedVisualSource::Text(_) | EvaluatedVisualSource::Caption(_) => {
                         let (_, path) = bindings
@@ -861,14 +970,14 @@ pub(crate) fn prepare(
                         } else {
                             extended_visual::certified_media_source_time(layer, at, *source_in_ms)?
                         };
-                        (
-                            Raster::rgba(
-                                size.0 as usize,
-                                size.1 as usize,
-                                &decode(path, time, size)?,
-                            )?,
-                            1.0,
-                        )
+                        let bytes = if input.media_type == MediaType::Image {
+                            reuse.still(path, size, || decode(path, time, size))?
+                        } else {
+                            std::rc::Rc::new(decode(path, time, size)?)
+                        };
+                        let mut raster = reuse.take(size.0 as usize, size.1 as usize, [0.0; 4])?;
+                        raster.load_rgba(&bytes)?;
+                        (raster, 1.0)
                     }
                 };
                 let source_domain = extended_visual::particle_source_domain(
@@ -1001,7 +1110,7 @@ pub(crate) fn prepare(
                     .map_or((left, top, right, bottom), |(query, _, _)| {
                         (0, 0, query.size.0 as usize, query.size.1 as usize)
                     });
-                let mut output = Raster::empty(right - left, bottom - top)?;
+                let mut output = reuse.take(right - left, bottom - top, [0.0; 4])?;
                 let inverse = if let Some((query, owner, domain)) = query {
                     let basis = if owner.is_some() {
                         [1., 0., 0., 1., domain.origin[0], domain.origin[1]]
@@ -1017,21 +1126,26 @@ pub(crate) fn prepare(
                 }
                 let [a, b, c, d, tx, ty] = inverse;
                 let opacity = (affine.opacity * layer.transition_gain(at)) as f32;
-                for y in 0..output.height {
-                    for x in 0..output.width {
-                        let (px, py) = ((x + left) as f64 + 0.5, (y + top) as f64 + 0.5);
-                        let mut pixel = raster.bilinear(
-                            a * px + c * py + tx + pad as f64 - source_domain.origin[0],
-                            b * px + d * py + ty + pad as f64 - source_domain.origin[1],
-                        );
-                        for component in &mut pixel {
-                            if apply_gain {
-                                *component *= opacity;
+                let output_width = output.width;
+                row_bands::for_each_band(&mut output.pixels, output_width, 1, |first_row, band| {
+                    for (row, pixels) in band.chunks_exact_mut(output_width).enumerate() {
+                        let y = first_row + row;
+                        for (x, out) in pixels.iter_mut().enumerate() {
+                            let (px, py) = ((x + left) as f64 + 0.5, (y + top) as f64 + 0.5);
+                            let mut pixel = raster.bilinear(
+                                a * px + c * py + tx + pad as f64 - source_domain.origin[0],
+                                b * px + d * py + ty + pad as f64 - source_domain.origin[1],
+                            );
+                            for component in &mut pixel {
+                                if apply_gain {
+                                    *component *= opacity;
+                                }
                             }
+                            *out = pixel;
                         }
-                        output.pixels[y * output.width + x] = pixel;
                     }
-                }
+                });
+                reuse.give(raster.pixels);
                 (output, left, top, opacity)
             };
             Ok::<(Raster, usize, usize, f32), CoreError>(result)
@@ -1099,6 +1213,7 @@ pub(crate) fn prepare(
                     if layer.visible_at(times[0]) {
                         let (raster, left, top, _) = draw(layer_index, times[0], true, None)?;
                         composed.source_over_at(&raster, left, top)?;
+                        reuse.give(raster.pixels);
                     }
                 } else {
                     let mut averaged = Raster::empty(canvas.0 as usize, canvas.1 as usize)?;
@@ -1120,7 +1235,10 @@ pub(crate) fn prepare(
                 }
             }
         }
-        let bytes = composed.pam_bytes();
+        // Encoding is a pure function of the composed pixels, so an
+        // unchanged frame reuses the previous frame's bytes exactly.
+        let bytes = reuse.encode(composed);
+        reuse.fit_within(frame_headroom);
         completed_frames = completed_frames.saturating_add(1).min(frames);
         on_frame(completed_frames, frames);
         Ok(bytes)
@@ -1165,6 +1283,100 @@ pub(crate) fn prepare(
 #[cfg(test)]
 mod tests {
     use super::*;
+    /// Deterministic pseudo-random premultiplied pixels with flat runs, so
+    /// parallel bands and the adjacent-pixel encoding memo are both exercised.
+    fn varied_raster(width: usize, height: usize, seed: u32) -> Raster {
+        let mut raster = Raster::empty(width, height).unwrap();
+        let mut state = seed;
+        let mut next = || {
+            state = state.wrapping_mul(1_664_525).wrapping_add(1_013_904_223);
+            (state >> 8) as f32 / (1 << 24) as f32
+        };
+        let mut pixel = [0.0; 4];
+        for (i, out) in raster.pixels.iter_mut().enumerate() {
+            if i % 7 == 0 {
+                let a = next();
+                pixel = [next() * a, next() * a, next() * a, a];
+            }
+            *out = pixel;
+        }
+        raster
+    }
+
+    #[test]
+    fn parallel_serialization_matches_serial_pixel_encoding() {
+        let raster = varied_raster(733, 409, 7);
+        let bytes = raster.pam_bytes();
+        let header = "P7\nWIDTH 733\nHEIGHT 409\nDEPTH 4\nMAXVAL 255\nTUPLTYPE RGB_ALPHA\nENDHDR\n";
+        assert!(bytes.starts_with(header.as_bytes()));
+        let serial = raster.pixels.iter().flat_map(pam_pixel).collect::<Vec<_>>();
+        assert_eq!(&bytes[header.len()..], serial.as_slice());
+    }
+
+    #[test]
+    fn parallel_rgba_loading_matches_serial_transfer() {
+        let (width, height) = (701, 397);
+        let bytes = (0..width * height * 4)
+            .map(|i| (i * 31 % 251) as u8)
+            .collect::<Vec<_>>();
+        let raster = Raster::rgba(width, height, &bytes).unwrap();
+        let transfer = &*BYTE_TO_LINEAR;
+        for (pixel, input) in raster.pixels.iter().zip(bytes.as_chunks::<4>().0) {
+            let a = f64::from(input[3]) / 255.0;
+            let expected = [
+                (transfer[usize::from(input[0])] * a) as f32,
+                (transfer[usize::from(input[1])] * a) as f32,
+                (transfer[usize::from(input[2])] * a) as f32,
+                a as f32,
+            ];
+            assert_eq!(pixel.map(f32::to_bits), expected.map(f32::to_bits));
+        }
+    }
+
+    #[test]
+    fn parallel_source_over_matches_serial_rows() {
+        let mut destination = varied_raster(900, 600, 1);
+        let source = varied_raster(640, 480, 2);
+        let mut serial = destination.clone();
+        for y in 0..source.height {
+            let start = (37 + y) * serial.width + 101;
+            source_over_row(
+                &mut serial.pixels[start..start + source.width],
+                &source.pixels[y * source.width..(y + 1) * source.width],
+            )
+            .unwrap();
+        }
+        destination.source_over_at(&source, 101, 37).unwrap();
+        assert_eq!(
+            destination
+                .pixels
+                .iter()
+                .map(|p| p.map(f32::to_bits))
+                .collect::<Vec<_>>(),
+            serial
+                .pixels
+                .iter()
+                .map(|p| p.map(f32::to_bits))
+                .collect::<Vec<_>>()
+        );
+    }
+
+    #[test]
+    fn parallel_source_over_reports_the_first_serial_failure() {
+        let mut destination = Raster::empty(1024, 1024).unwrap();
+        let mut source = Raster::empty(1024, 1024).unwrap();
+        // A later band holds a source failure; an earlier band holds a
+        // destination failure. Serial row-major order reports the earlier one.
+        source.pixels[900 * 1024 + 5] = [2.0, 0.0, 0.0, 1.0];
+        destination.pixels[100 * 1024 + 5] = [f32::NAN, 0.0, 0.0, 1.0];
+        let error = destination.source_over_at(&source, 0, 0).unwrap_err();
+        assert_eq!(error.code, ErrorCode::InvalidArgument);
+        assert_eq!(
+            error.message,
+            "non-finite or invalid premultiplied composition"
+        );
+    }
+
     #[test]
     fn byte_transfer_all_channel_alpha_pairs_match_retained_expression() {
         let mut bytes = Vec::with_capacity(256 * 256 * 4);

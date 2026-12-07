@@ -7,8 +7,22 @@ import {
   removeDurableOwnershipAddition,
   restoreDurableRaw,
 } from "./durable-production-projection";
+import {
+  hasRevealComparisonAddition,
+  removeRevealComparisonAddition,
+  restoreRevealComparisonRaw,
+} from "./reveal-comparison-projection";
 
-export const removeDurableIntegration = <T>(source: T, copy = true): T => {
+/** Strip the later #212 additions first, then apply the reviewed inverse. */
+export const removeDurableIntegration = <T>(source: T, copy = true): T =>
+  hasRevealComparisonAddition(source)
+    ? removeDurableIntegrationOnly(
+        removeRevealComparisonAddition(copy ? structuredClone(source) : source),
+        false
+      )
+    : removeDurableIntegrationOnly(source, copy);
+
+const removeDurableIntegrationOnly = <T>(source: T, copy: boolean): T => {
   if (!source || typeof source !== "object") {
     return source;
   }
@@ -68,7 +82,7 @@ export const removeDurableIntegration = <T>(source: T, copy = true): T => {
 };
 
 export const restoreDurableIntegrationRaw = (input: string): string => {
-  const raw = restoreDurableRaw(input);
+  const raw = restoreDurableRaw(restoreRevealComparisonRaw(input));
   const source = JSON.parse(raw);
   const projected = removeDurableIntegration(source);
   if (JSON.stringify(source) === JSON.stringify(projected)) {
