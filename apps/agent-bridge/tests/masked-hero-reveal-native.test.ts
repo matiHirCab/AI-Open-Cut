@@ -300,7 +300,7 @@ fn main(){let args:Vec<_>=std::env::args_os().skip(1).collect();for argument in 
       expect(status.subsystems.rendering.ready).toBe(true);
       const { tools } = await client.request({ method: "tools/list" });
       expect(tools.map((tool) => tool.name).sort()).toEqual(
-        [...mcpSurface.tools].sort()
+        [...mcpSurface.tools, ...creatorTools.tools].sort()
       );
       const narrationProfileTools = [
         "narration_profile_apply",
