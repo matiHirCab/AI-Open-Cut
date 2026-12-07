@@ -27,6 +27,14 @@ This remains a reviewed-code guard rather than a cryptographic trust boundary. T
 
 The workflow and all six required validation jobs plus foundation must omit job-inherited `env` maps entirely, including empty maps. This isolates the reviewed commands from startup hooks and execution overrides such as `BASH_ENV`, `PATH`, `LD_PRELOAD`, `LD_AUDIT`, and `NODE_OPTIONS`, as well as from apparently innocuous inherited metadata. Jobs outside the protected boundary may still declare their own environment. Any variable genuinely required by a protected job must be added to the exact environment map of its authorized step through a coordinated update to the applicable OpenSpec requirement, policy validator, and tests.
 
+## Runner image, build cache and parallel Rust tests
+
+Every protected Linux job, including the correctness matrix's Linux entry and the weekly full rules-screen job, runs on `ubuntu-24.04` rather than `ubuntu-latest`. The reviewed DejaVu Sans font hash and FFmpeg output are properties of the runner image: when `ubuntu-latest` moved to Ubuntu 26.04 in November 2026, the weekly rules-screen job failed with `rules-screen requires the reviewed font` although no repository code changed. Moving to a newer image is a deliberate change that must refresh the reviewed font hash and goldens in the same review.
+
+Contract parity, Render parity, and each correctness platform restore `Swatinem/rust-cache@v2` immediately after the pinned toolchain. The cache holds third-party dependency artifacts only (the action drops workspace crate outputs), and `save-if` restricts saving to `main`, so a pull request can read but never write the cache that later runs restore. The PR rules-screen shards and packaged smoke do not use it because their compile time is small relative to cache transfer and storage.
+
+Correctness runs the workspace's Rust tests with `cargo nextest run --workspace --no-fail-fast` (installed at an exact version by `taiki-e/install-action@v2`) and then runs doctests with `cargo test --workspace --doc`, which nextest does not execute. Nextest runs every test in its own process and schedules all test binaries in parallel, so the job's Rust test time approaches the slowest single test instead of the sum of all binaries. Test selection is unchanged. The release golden command in Render parity selects `--lib`, where its only test lives, so it no longer compiles every integration-test binary in release mode.
+
 ## Local reproduction
 
 The contract leaf installs signed desktop link prerequisites before the pinned toolchain, and the canonical package command also runs hermetic desktop compositing tests. Protected preflight requires the regular bridge package source, its complete exact contracts command, and the package Moon tracked input before execution or attestation. Actual GPUI acceptance is separate.
@@ -57,7 +65,7 @@ export OPENCUT_GOLDEN_REPORT_PATH="$(pwd)/target/render-baseline-linux.json"
 export OPENCUT_GOLDEN_REQUIRED=1
 export OPENCUT_TEST_FONT_PATH=/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf
 mkdir -p "$(dirname "$OPENCUT_GOLDEN_REPORT_PATH")"
-cargo test -p opencut-editor-core renderer::golden::native_golden_render_conformance -- --exact
+cargo test --release -p opencut-editor-core --lib renderer::golden::native_golden_render_conformance -- --exact --nocapture
 for resolution in 960x540 1280x720 1920x1080; do
   OPENCUT_RULES_SCREEN_SCOPE=pr OPENCUT_RULES_SCREEN_RESOLUTION="$resolution" cargo test --release -p opencut-editor-core --lib renderer::golden::rules_screen::native_rules_screen_resolution_conformance -- --exact --nocapture
 done
